@@ -15,9 +15,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run pinned MIT gitleaks CLI secret scan
+        run: |
+          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors             -o /tmp/gitleaks_8.30.1_linux_x64.tar.gz             "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks_8.30.1_linux_x64.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks_8.30.1_linux_x64.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --no-banner --verbose .
+          rm -f /tmp/gitleaks_8.30.1_linux_x64.tar.gz /tmp/gitleaks
 
   live-guard-and-kernel-audit:
     runs-on: ubuntu-latest
@@ -27,7 +31,7 @@ jobs:
         run: python3 intutic/test_lean_proof_guard.py
       - name: Install elan
         run: |
-          curl -sSfL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh
+          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors             -o /tmp/elan-init.sh             https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh
           echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
           sh /tmp/elan-init.sh -y --default-toolchain none
           rm -f /tmp/elan-init.sh
@@ -38,7 +42,4 @@ jobs:
           (cd benchmarks/fixtures && lake --log-level=error build)
       - name: Run 9-vector adversarial AI proof-cheating benchmark
         run: |
-          python3 benchmarks/test_adversarial_ai_cheats.py \
-            TestAdversarialAICheats.test_01_clean_control_passes \
-            TestAdversarialAICheats.test_02_all_nine_adversarial_cheats_caught \
-            TestAdversarialAICheats.test_03_spec_drift_rejected
+          python3 benchmarks/test_adversarial_ai_cheats.py             TestAdversarialAICheats.test_01_clean_control_passes             TestAdversarialAICheats.test_02_all_nine_adversarial_cheats_caught             TestAdversarialAICheats.test_03_spec_drift_rejected
