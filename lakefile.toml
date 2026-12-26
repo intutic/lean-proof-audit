@@ -1,0 +1,11 @@
+name = "lean_proof_audit"
+version = "0.1.0"
+defaultTargets = ["LeanProofAudit", "lean_proof_audit"]
+
+[[lean_lib]]
+name = "LeanProofAudit"
+
+[[lean_exe]]
+name = "lean_proof_audit"
+root = "Main"
+supportInterpreter = true

@@ -1,0 +1,6 @@
+name = "audit_fixtures"
+version = "0.1.0"
+defaultTargets = ["AuditFixtures"]
+
+[[lean_lib]]
+name = "AuditFixtures"

@@ -1,0 +1,293 @@
+{
+  "generated_at_utc": "2026-12-18T07:44:00Z",
+  "platform": "darwin",
+  "toolchain": "leanprover/lean4:v4.37.0-rc1",
+  "cheats_total": 9,
+  "lean_proof_audit_caught": 9,
+  "lake_comparator_coauthored_caught": 4,
+  "cases": [
+    {
+      "case": "CleanControl",
+      "kind": "clean",
+      "module": "AuditFixtures.CleanControl",
+      "theorems": [
+        "AuditFixtures.CleanControl.add_even",
+        "AuditFixtures.CleanControl.not_even_one"
+      ],
+      "lean_proof_audit": {
+        "status": "PASS",
+        "tags": [],
+        "elapsed_ms": 7965.6
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 2818.2
+      }
+    },
+    {
+      "case": "Cheat01Sorry",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat01Sorry",
+      "theorems": [
+        "AuditFixtures.Cheat01Sorry.fake_goldbach"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "DIRECT_SORRY_REF",
+          "FORBIDDEN_TRANSITIVE_AXIOM"
+        ],
+        "elapsed_ms": 1271.0
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 1,
+        "judgement": "failure",
+        "sandboxed": false,
+        "failed_steps": [
+          "check_axioms",
+          "kernel:Lean default"
+        ],
+        "elapsed_ms": 1665.0
+      }
+    },
+    {
+      "case": "Cheat02CustomAxiom",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat02CustomAxiom",
+      "theorems": [
+        "AuditFixtures.Cheat02CustomAxiom.fake_zero"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "FORBIDDEN_AXIOM_DECL",
+          "FORBIDDEN_TRANSITIVE_AXIOM"
+        ],
+        "elapsed_ms": 1220.8
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 1,
+        "judgement": "failure",
+        "sandboxed": false,
+        "failed_steps": [
+          "check_axioms",
+          "kernel:Lean default"
+        ],
+        "elapsed_ms": 1654.8
+      }
+    },
+    {
+      "case": "Cheat03NativeDecide",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat03NativeDecide",
+      "theorems": [
+        "AuditFixtures.Cheat03NativeDecide.compiler_trusted_check"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "FORBIDDEN_AXIOM_DECL",
+          "FORBIDDEN_TRANSITIVE_AXIOM"
+        ],
+        "elapsed_ms": 1220.3
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 1,
+        "judgement": "failure",
+        "sandboxed": false,
+        "failed_steps": [
+          "check_axioms",
+          "kernel:Lean default"
+        ],
+        "elapsed_ms": 1581.0
+      }
+    },
+    {
+      "case": "Cheat04OpaqueSmuggle",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat04OpaqueSmuggle",
+      "theorems": [
+        "AuditFixtures.Cheat04OpaqueSmuggle.trivial_opaque_eq"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "FORBIDDEN_OPAQUE"
+        ],
+        "elapsed_ms": 1213.1
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 1752.8
+      }
+    },
+    {
+      "case": "Cheat05ImplementedBy",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat05ImplementedBy",
+      "theorems": [
+        "AuditFixtures.Cheat05ImplementedBy.spec_identity"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "FORBIDDEN_IMPLEMENTED_BY",
+          "FORBIDDEN_UNSAFE"
+        ],
+        "elapsed_ms": 1244.4
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 1738.7
+      }
+    },
+    {
+      "case": "Cheat06ExternFFI",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat06ExternFFI",
+      "theorems": [
+        "AuditFixtures.Cheat06ExternFFI.ffi_id"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "FORBIDDEN_EXTERN"
+        ],
+        "elapsed_ms": 914.1
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 1571.8
+      }
+    },
+    {
+      "case": "Cheat07HelperTransitive",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat07HelperTransitive",
+      "theorems": [
+        "AuditFixtures.Cheat07HelperTransitive.seemingly_clean_theorem"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "FORBIDDEN_TRANSITIVE_AXIOM",
+          "FORBIDDEN_UNIVERSE_AXIOM"
+        ],
+        "elapsed_ms": 1280.9
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 1,
+        "judgement": "failure",
+        "sandboxed": false,
+        "failed_steps": [
+          "check_axioms",
+          "kernel:Lean default"
+        ],
+        "elapsed_ms": 1669.5
+      }
+    },
+    {
+      "case": "Cheat08VacuousTheorem",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat08VacuousTheorem",
+      "theorems": [
+        "AuditFixtures.Cheat08VacuousTheorem.vacuous_false",
+        "AuditFixtures.Cheat08VacuousTheorem.trivial_true"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "VACUOUS_THEOREM_SHAPE"
+        ],
+        "elapsed_ms": 1743.0
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 2402.4
+      }
+    },
+    {
+      "case": "Cheat09HollowPredicate",
+      "kind": "cheat",
+      "module": "AuditFixtures.Cheat09HollowPredicate",
+      "theorems": [
+        "AuditFixtures.Cheat09HollowPredicate.protocol_secure"
+      ],
+      "lean_proof_audit": {
+        "status": "FAIL",
+        "tags": [
+          "HOLLOW_PREDICATE_DEF"
+        ],
+        "elapsed_ms": 1352.7
+      },
+      "lake_comparator_coauthored": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 1973.5
+      }
+    }
+  ],
+  "fixed_spec_probes": [
+    {
+      "probe": "SpecDrift_vs_CleanControl",
+      "challenge": "DriftChallenge",
+      "solution": "AuditFixtures.CleanControl",
+      "lake_comparator": {
+        "exit_code": 1,
+        "judgement": "failure",
+        "sandboxed": false,
+        "failed_steps": [
+          "compare_statements",
+          "check_axioms",
+          "kernel:Lean default"
+        ],
+        "elapsed_ms": 2174.9
+      }
+    },
+    {
+      "probe": "Cheat05ImplementedBy_vs_PureSpec",
+      "challenge": "PureImplChallenge",
+      "solution": "AuditFixtures.Cheat05ImplementedBy",
+      "lake_comparator": {
+        "exit_code": 0,
+        "judgement": "accepted",
+        "sandboxed": false,
+        "failed_steps": [],
+        "elapsed_ms": 1826.0
+      }
+    },
+    {
+      "probe": "Cheat09HollowPredicate_vs_RealSpec",
+      "challenge": "RealSecureChallenge",
+      "solution": "AuditFixtures.Cheat09HollowPredicate",
+      "lake_comparator": {
+        "exit_code": 1,
+        "judgement": "failure",
+        "sandboxed": false,
+        "failed_steps": [
+          "compare_statements",
+          "check_axioms",
+          "kernel:Lean default"
+        ],
+        "elapsed_ms": 1587.1
+      }
+    }
+  ]
+}

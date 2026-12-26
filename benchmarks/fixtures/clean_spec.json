@@ -1,0 +1,17 @@
+{
+  "required_theorems": [
+    {
+      "name": "AuditFixtures.CleanControl.add_even",
+      "origin": "AuditFixtures.CleanControl",
+      "signature_contains": ["IsEvenNat a", "IsEvenNat b", "IsEvenNat (a + b)"]
+    },
+    {
+      "name": "AuditFixtures.CleanControl.not_even_one",
+      "origin": "AuditFixtures.CleanControl",
+      "signature_contains": ["IsEvenNat 1"]
+    }
+  ],
+  "unfold_predicates": [
+    "AuditFixtures.CleanControl.IsEvenNat"
+  ]
+}

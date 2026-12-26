@@ -1,0 +1,44 @@
+name: lean_proof_audit CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  live-guard-and-kernel-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run <5 ms Intutic live guard unit tests
+        run: python3 intutic/test_lean_proof_guard.py
+      - name: Install elan
+        run: |
+          curl -sSfL -o /tmp/elan-init.sh https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh
+          echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          rm -f /tmp/elan-init.sh
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build zero-Mathlib lean_proof_audit and 9-vector fixtures
+        run: |
+          lake --log-level=error build
+          (cd benchmarks/fixtures && lake --log-level=error build)
+      - name: Run 9-vector adversarial AI proof-cheating benchmark
+        run: |
+          python3 benchmarks/test_adversarial_ai_cheats.py \
+            TestAdversarialAICheats.test_01_clean_control_passes \
+            TestAdversarialAICheats.test_02_all_nine_adversarial_cheats_caught \
+            TestAdversarialAICheats.test_03_spec_drift_rejected

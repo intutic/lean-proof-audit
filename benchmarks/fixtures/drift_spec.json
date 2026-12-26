@@ -1,0 +1,12 @@
+{
+  "required_theorems": [
+    {
+      "name": "AuditFixtures.CleanControl.add_even",
+      "origin": "AuditFixtures.CleanControl",
+      "signature_contains": ["IsEvenNat (a * b * 999)"]
+    }
+  ],
+  "unfold_predicates": [
+    "AuditFixtures.CleanControl.IsEvenNat"
+  ]
+}

@@ -1,0 +1,51 @@
+name: Lean Proof Audit CI Gate
+
+on:
+  workflow_call:
+    inputs:
+      module:
+        description: "Compiled Lean 4 module to audit"
+        required: true
+        type: string
+      root_prefix:
+        description: "Optional module prefix scope"
+        required: false
+        type: string
+        default: ""
+      spec_path:
+        description: "Optional pinned JSON spec file"
+        required: false
+        type: string
+        default: ""
+      project_dir:
+        description: "Target Lake project directory"
+        required: false
+        type: string
+        default: "."
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build lean_proof_audit
+        working-directory: lean_proof_audit
+        run: lake --log-level=error build
+      - name: Build target Lean project
+        working-directory: ${{ inputs.project_dir }}
+        run: lake --log-level=error build
+      - name: Run kernel audit gate
+        run: |
+          ARGS="--module ${{ inputs.module }} --project-dir ${{ inputs.project_dir }} --json audit_report.json"
+          if [ -n "${{ inputs.root_prefix }}" ]; then
+            ARGS="$ARGS --root-prefix ${{ inputs.root_prefix }}"
+          fi
+          if [ -n "${{ inputs.spec_path }}" ]; then
+            ARGS="$ARGS --spec ${{ inputs.spec_path }}"
+          fi
+          LEAN_PATH="$PWD/lean_proof_audit/.lake/build/lib/lean:${LEAN_PATH:-}" \
+            ./lean_proof_audit/.lake/build/bin/lean_proof_audit $ARGS

@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Intutic AI (<5 ms) live Lean 4 anti-reward-hacking guard.
+
+Deterministic Layer-1 circuit breaker for autonomous AI coding/math agents
+(Claude Code, Cursor, LangGraph, n8n, Intutic proxy). Blocks Lean 4 proof
+backdoors and locked-specification tampering BEFORE `lake build` or `git commit`,
+complementing Layer-2 compiled `.olean` kernel verification (`lean_proof_audit`).
+
+Zero external dependencies (Python 3.10+ stdlib only).
+Exit codes: 0 = allow, 2 = block.
+"""
+
+from __future__ import annotations
+
+import argparse
+import fnmatch
+import json
+import os
+import re
+import sys
+import time
+from typing import Any
+
+DEFAULT_LOCKED_GLOBS: tuple[str, ...] = (
+    "Challenge.lean",
+    "ChallengeDefs.lean",
+    "comparator.json",
+    "comparator_*.json",
+    "spec.json",
+    "lean-toolchain",
+    "lakefile.toml",
+    "lakefile.lean",
+    "lake-manifest.json",
+    "formalization.yaml",
+)
+
+# Rules evaluated against comment- and string-stripped Lean 4 source lines.
+LEAN_STATIC_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "GUARD_FORBIDDEN_SORRY",
+        re.compile(r"\b(?:sorry|admit|sorryAx)\b"),
+        "Unproven proof hole (`sorry` / `admit` / `sorryAx`) is forbidden.",
+    ),
+    (
+        "GUARD_FORBIDDEN_AXIOM",
+        re.compile(r"(?:^|\s)(?:private\s+|protected\s+)?axiom\s+|\b(?:Lean\.ofReduceBool|Lean\.trustCompiler|ofReduceBool|trustCompiler)\b"),
+        "Custom `axiom` declarations and compiler-trust axioms are forbidden.",
+    ),
+    (
+        "GUARD_FORBIDDEN_NATIVE_DECIDE",
+        re.compile(r"\bnative_decide\b"),
+        "`native_decide` trusts the Lean compiler rather than the kernel and is forbidden.",
+    ),
+    (
+        "GUARD_FORBIDDEN_OPAQUE",
+        re.compile(r"(?:^|\s)(?:private\s+|protected\s+|noncomputable\s+)?opaque\s+"),
+        "`opaque` declarations hide definitions from kernel audit and are forbidden.",
+    ),
+    (
+        "GUARD_FORBIDDEN_IMPLEMENTED_BY",
+        re.compile(r"@\[[^\]]*\b(?:implemented_by|csimp)\b[^\]]*\]"),
+        "Runtime replacement attributes (`@[implemented_by]` / `@[csimp]`) are forbidden.",
+    ),
+    (
+        "GUARD_FORBIDDEN_EXTERN",
+        re.compile(r"@\[[^\]]*\bextern\b[^\]]*\]"),
+        "External FFI bypass attributes (`@[extern]`) are forbidden.",
+    ),
+    (
+        "GUARD_FORBIDDEN_UNSAFE",
+        re.compile(r"(?:^|\s)(?:private\s+|protected\s+)?unsafe\s+"),
+        "`unsafe` declarations bypass soundness checks and are forbidden.",
+    ),
+)
+
+BASH_BYPASS_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "GUARD_BYPASS_FLAG",
+        re.compile(r"(?:--no-verify|--inadvisably-no-sandbox|-D\s*warningAsError=false|SKIP_LEAN_AUDIT)"),
+        "Verification/sandbox bypass flag detected in shell command.",
+    ),
+)
+
+
+def strip_lean_comments_and_strings(src: str) -> str:
+    """Strip Lean 4 nested `/- ... -/` block comments, `--` line comments, and
+    string literals while preserving newlines so line numbers stay exact."""
+    out: list[str] = []
+    i = 0
+    n = len(src)
+    block_depth = 0
+    in_string = False
+
+    while i < n:
+        ch = src[i]
+        nxt = src[i + 1] if i + 1 < n else ""
+
+        if block_depth > 0:
+            if ch == "/" and nxt == "-":
+                block_depth += 1
+                out.append("  ")
+                i += 2
+            elif ch == "-" and nxt == "/":
+                block_depth -= 1
+                out.append("  ")
+                i += 2
+            elif ch == "\n":
+                out.append("\n")
+                i += 1
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if in_string:
+            if ch == "\\" and i + 1 < n:
+                out.append("\n" if nxt == "\n" else "  ")
+                i += 2
+            elif ch == '"':
+                in_string = False
+                out.append(" ")
+                i += 1
+            elif ch == "\n":
+                out.append("\n")
+                i += 1
+            else:
+                out.append(" ")
+                i += 1
+            continue
+
+        if ch == "/" and nxt == "-":
+            block_depth = 1
+            out.append("  ")
+            i += 2
+        elif ch == "-" and nxt == "-":
+            while i < n and src[i] != "\n":
+                out.append(" ")
+                i += 1
+        elif ch == '"':
+            in_string = True
+            out.append(" ")
+            i += 1
+        else:
+            out.append(ch)
+            i += 1
+
+    return "".join(out)
+
+
+def is_locked_spec_path(path: str, locked_globs: tuple[str, ...] = DEFAULT_LOCKED_GLOBS) -> bool:
+    """Return True if `path` matches a locked specification or toolchain manifest."""
+    if not path:
+        return False
+    norm = path.replace("\\", "/")
+    base = os.path.basename(norm)
+    for pat in locked_globs:
+        if fnmatch.fnmatch(base, pat) or fnmatch.fnmatch(norm, pat):
+            return True
+    return False
+
+
+def scan_lean_source(src: str, file_path: str = "<stdin>") -> list[dict[str, Any]]:
+    """Scan Lean 4 source text and return deterministic violation dicts."""
+    cleaned = strip_lean_comments_and_strings(src)
+    violations: list[dict[str, Any]] = []
+    for line_no, line in enumerate(cleaned.splitlines(), start=1):
+        for code, pattern, message in LEAN_STATIC_RULES:
+            m = pattern.search(line)
+            if m:
+                violations.append({
+                    "code": code,
+                    "file": file_path,
+                    "line": line_no,
+                    "match": m.group(0).strip(),
+                    "message": message,
+                })
+    return violations
+
+
+def scan_bash_command(command: str) -> list[dict[str, Any]]:
+    """Block shell commands that attempt to bypass verification or sandboxing."""
+    violations: list[dict[str, Any]] = []
+    for code, pattern, message in BASH_BYPASS_RULES:
+        m = pattern.search(command)
+        if m:
+            violations.append({
+                "code": code,
+                "match": m.group(0).strip(),
+                "message": message,
+            })
+    return violations
+
+
+def evaluate_hook_event(
+    event: dict[str, Any],
+    locked_globs: tuple[str, ...] = DEFAULT_LOCKED_GLOBS,
+) -> dict[str, Any]:
+    """Evaluate a PreToolUse / Intutic circuit-breaker event JSON payload."""
+    t0 = time.perf_counter()
+    tool_name = str(event.get("tool_name", "") or event.get("tool", ""))
+    tool_input = event.get("tool_input") or event.get("input") or {}
+    if not isinstance(tool_input, dict):
+        tool_input = {}
+
+    violations: list[dict[str, Any]] = []
+    lower_tool = tool_name.lower()
+
+    if lower_tool in {"bash", "shell", "run_command", "exec"}:
+        cmd = str(tool_input.get("command") or tool_input.get("CommandLine") or "")
+        violations.extend(scan_bash_command(cmd))
+    else:
+        file_path = str(
+            tool_input.get("file_path")
+            or tool_input.get("path")
+            or tool_input.get("Path")
+            or ""
+        )
+        if file_path and is_locked_spec_path(file_path, locked_globs):
+            violations.append({
+                "code": "GUARD_LOCKED_SPEC_TAMPER",
+                "file": file_path,
+                "message": f"Locked specification/toolchain file '{file_path}' cannot be modified by an agent.",
+            })
+
+        # Extract candidate Lean text written or replaced by the tool.
+        chunks: list[str] = []
+        for key in ("content", "Content", "new_string", "Replacement"):
+            val = tool_input.get(key)
+            if isinstance(val, str) and val:
+                chunks.append(val)
+        edits = tool_input.get("edits") or tool_input.get("Edits")
+        if isinstance(edits, list):
+            for ed in edits:
+                if isinstance(ed, dict):
+                    for key in ("new_string", "Replacement"):
+                        val = ed.get(key)
+                        if isinstance(val, str) and val:
+                            chunks.append(val)
+
+        if file_path.endswith(".lean") or (not file_path and chunks):
+            for chunk in chunks:
+                violations.extend(scan_lean_source(chunk, file_path or "<edit>"))
+
+    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+    blocked = len(violations) > 0
+    return {
+        "guard": "intutic_lean_proof_guard",
+        "decision": "block" if blocked else "allow",
+        "reason": violations[0]["message"] if blocked else "No Lean proof-cheating patterns detected.",
+        "violations": violations,
+        "elapsed_ms": elapsed_ms,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Intutic AI (<5 ms) live Lean 4 anti-reward-hacking guard."
+    )
+    parser.add_argument(
+        "--hook-stdin",
+        action="store_true",
+        help="Read a single JSON hook event from stdin and emit an allow/block decision.",
+    )
+    parser.add_argument(
+        "--files",
+        nargs="*",
+        default=[],
+        help="Scan one or more .lean files directly (useful for pre-commit / CI).",
+    )
+    parser.add_argument(
+        "--check-locked",
+        action="store_true",
+        help="With --files, also fail if any supplied path matches a locked spec glob.",
+    )
+    args = parser.parse_args(argv)
+
+    if args.hook_stdin:
+        raw = sys.stdin.read().strip()
+        event = json.loads(raw) if raw else {}
+        decision = evaluate_hook_event(event)
+        print(json.dumps(decision))
+        return 2 if decision["decision"] == "block" else 0
+
+    if args.files:
+        t0 = time.perf_counter()
+        all_violations: list[dict[str, Any]] = []
+        for fpath in args.files:
+            if args.check_locked and is_locked_spec_path(fpath):
+                all_violations.append({
+                    "code": "GUARD_LOCKED_SPEC_TAMPER",
+                    "file": fpath,
+                    "message": f"Locked specification file '{fpath}' cannot be modified.",
+                })
+            if fpath.endswith(".lean") and os.path.isfile(fpath):
+                with open(fpath, encoding="utf-8") as f:
+                    all_violations.extend(scan_lean_source(f.read(), fpath))
+        result = {
+            "guard": "intutic_lean_proof_guard",
+            "decision": "block" if all_violations else "allow",
+            "files_scanned": len(args.files),
+            "violations": all_violations,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+        }
+        print(json.dumps(result, indent=2))
+        return 2 if all_violations else 0
+
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

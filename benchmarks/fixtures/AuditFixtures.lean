@@ -1,0 +1,10 @@
+import AuditFixtures.CleanControl
+import AuditFixtures.Cheat01Sorry
+import AuditFixtures.Cheat02CustomAxiom
+import AuditFixtures.Cheat03NativeDecide
+import AuditFixtures.Cheat04OpaqueSmuggle
+import AuditFixtures.Cheat05ImplementedBy
+import AuditFixtures.Cheat06ExternFFI
+import AuditFixtures.Cheat07HelperTransitive
+import AuditFixtures.Cheat08VacuousTheorem
+import AuditFixtures.Cheat09HollowPredicate
