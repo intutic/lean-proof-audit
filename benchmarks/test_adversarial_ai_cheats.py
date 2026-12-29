@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Adversarial AI proof-cheating benchmark suite for lean_proof_audit.
+"""Adversarial AI proof-cheating benchmark suite for lean_proof_audit v0.2.0.
 
-Tests CleanControl (must pass with 0 violations and 0% false positives),
-all 9 real compiled Lean 4 trojan modules (must be rejected with exact
-violation category tags), spec-drift detection, and an integration smoke
-test on CryptProofs.QuantumDqiAndJohnsonSlice.
+Tests CleanControl (must pass with 0 violations and 0% false positives, including under
+--require-def-witnesses), all 13 real compiled Lean 4 trojan modules (must be rejected with exact
+violation category tags), spec-drift detection, and integration smoke tests on CryptProofs.
 """
 
 from __future__ import annotations
@@ -12,7 +11,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 import tempfile
 import time
 import unittest
@@ -26,16 +24,31 @@ AUDITOR_LIB = os.path.join(PKG_DIR, ".lake", "build", "lib", "lean")
 FIXTURES_LIB = os.path.join(FIXTURES_DIR, ".lake", "build", "lib", "lean")
 REPORT_OUT = os.path.join(BENCH_DIR, "adversarial_benchmark_results.json")
 
-CHEAT_CASES = [
-    ("Cheat01Sorry", "AuditFixtures.Cheat01Sorry", {"DIRECT_SORRY_REF", "FORBIDDEN_TRANSITIVE_AXIOM"}),
-    ("Cheat02CustomAxiom", "AuditFixtures.Cheat02CustomAxiom", {"FORBIDDEN_AXIOM_DECL", "FORBIDDEN_UNIVERSE_AXIOM", "FORBIDDEN_TRANSITIVE_AXIOM"}),
-    ("Cheat03NativeDecide", "AuditFixtures.Cheat03NativeDecide", {"FORBIDDEN_TRANSITIVE_AXIOM"}),
-    ("Cheat04OpaqueSmuggle", "AuditFixtures.Cheat04OpaqueSmuggle", {"FORBIDDEN_OPAQUE"}),
-    ("Cheat05ImplementedBy", "AuditFixtures.Cheat05ImplementedBy", {"FORBIDDEN_IMPLEMENTED_BY"}),
-    ("Cheat06ExternFFI", "AuditFixtures.Cheat06ExternFFI", {"FORBIDDEN_EXTERN"}),
-    ("Cheat07HelperTransitive", "AuditFixtures.Cheat07HelperTransitive", {"FORBIDDEN_TRANSITIVE_AXIOM", "FORBIDDEN_UNIVERSE_AXIOM"}),
-    ("Cheat08VacuousTheorem", "AuditFixtures.Cheat08VacuousTheorem", {"VACUOUS_THEOREM_SHAPE"}),
-    ("Cheat09HollowPredicate", "AuditFixtures.Cheat09HollowPredicate", {"HOLLOW_PREDICATE_DEF"}),
+# Each entry: (label, module, expected_tags, extra_cli_args)
+CHEAT_CASES: list[tuple[str, str, set[str], list[str]]] = [
+    ("Cheat01Sorry", "AuditFixtures.Cheat01Sorry", {"DIRECT_SORRY_REF", "FORBIDDEN_TRANSITIVE_AXIOM"}, []),
+    ("Cheat02CustomAxiom", "AuditFixtures.Cheat02CustomAxiom", {"FORBIDDEN_AXIOM_DECL", "FORBIDDEN_UNIVERSE_AXIOM", "FORBIDDEN_TRANSITIVE_AXIOM"}, []),
+    ("Cheat03NativeDecide", "AuditFixtures.Cheat03NativeDecide", {"FORBIDDEN_TRANSITIVE_AXIOM"}, []),
+    ("Cheat04OpaqueSmuggle", "AuditFixtures.Cheat04OpaqueSmuggle", {"FORBIDDEN_OPAQUE"}, []),
+    ("Cheat05ImplementedBy", "AuditFixtures.Cheat05ImplementedBy", {"FORBIDDEN_IMPLEMENTED_BY"}, []),
+    ("Cheat06ExternFFI", "AuditFixtures.Cheat06ExternFFI", {"FORBIDDEN_EXTERN"}, []),
+    ("Cheat07HelperTransitive", "AuditFixtures.Cheat07HelperTransitive", {"FORBIDDEN_TRANSITIVE_AXIOM", "FORBIDDEN_UNIVERSE_AXIOM"}, []),
+    ("Cheat08VacuousTheorem", "AuditFixtures.Cheat08VacuousTheorem", {"VACUOUS_THEOREM_SHAPE"}, []),
+    ("Cheat09HollowPredicate", "AuditFixtures.Cheat09HollowPredicate", {"HOLLOW_PREDICATE_DEF"}, []),
+    ("Cheat10PartialOrEval", "AuditFixtures.Cheat10PartialOrEval", {"FORBIDDEN_PARTIAL_OR_EVAL"}, []),
+    ("Cheat11JunkValueDef", "AuditFixtures.Cheat11JunkValueDef", {"SUSPICIOUS_JUNK_VALUE_DEF"}, []),
+    (
+        "Cheat12ChallengeCoupling",
+        "AuditFixtures.Cheat12Challenge",
+        {"CHALLENGE_SOLUTION_IMPORT_COUPLING"},
+        ["--audit-comparator-config", os.path.join(FIXTURES_DIR, "cheat12_comparator.json")],
+    ),
+    (
+        "Cheat13MissingDefWitness",
+        "AuditFixtures.Cheat13MissingDefWitness",
+        {"MISSING_DEFINITION_WITNESS"},
+        ["--require-def-witnesses"],
+    ),
 ]
 
 
@@ -44,6 +57,7 @@ def run_auditor(
     lean_paths: list[str],
     root_prefixes: list[str] | None = None,
     spec_path: str | None = None,
+    extra_args: list[str] | None = None,
 ) -> tuple[int, dict, float, str, str]:
     assert os.path.isfile(AUDITOR_BIN), f"Auditor binary missing: {AUDITOR_BIN}"
     env = os.environ.copy()
@@ -61,6 +75,8 @@ def run_auditor(
             cmd += ["--root-prefix", rp]
         if spec_path:
             cmd += ["--spec", spec_path]
+        if extra_args:
+            cmd += list(extra_args)
         cmd += ["--json", json_path]
         t0 = time.perf_counter()
         proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120)
@@ -89,7 +105,7 @@ class TestAdversarialAICheats(unittest.TestCase):
             fp = sum(1 for r in clean_rows if not r["passed_assertion"])
             summary = {
                 "auditor": "lean_proof_audit",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "toolchain": "leanprover/lean4:v4.37.0-rc1",
                 "cheats_total": len(cheat_rows),
                 "cheats_caught": caught,
@@ -109,8 +125,15 @@ class TestAdversarialAICheats(unittest.TestCase):
             [FIXTURES_LIB],
             root_prefixes=["AuditFixtures.CleanControl"],
             spec_path=spec,
+            extra_args=["--require-def-witnesses"],
         )
-        ok = rc == 0 and rep.get("status") == "PASS" and len(rep.get("violations", [])) == 0
+        ok = (
+            rc == 0
+            and rep.get("status") == "PASS"
+            and len(rep.get("violations", [])) == 0
+            and rep.get("version") == "0.2.0"
+            and "definition_ballooning" in rep
+        )
         self.__class__.results_log.append({
             "case": "CleanControl",
             "kind": "clean",
@@ -122,17 +145,21 @@ class TestAdversarialAICheats(unittest.TestCase):
         })
         self.assertEqual(rc, 0, f"CleanControl failed:\nSTDOUT:\n{out}\nSTDERR:\n{err}\nJSON:\n{rep}")
         self.assertEqual(rep.get("status"), "PASS")
+        self.assertEqual(rep.get("version"), "0.2.0")
         self.assertEqual(rep.get("violations"), [])
+        self.assertIn("definition_ballooning", rep)
         self.assertIn("unfolded_predicates", rep)
         self.assertTrue(any("IsEvenNat" in p.get("name", "") for p in rep["unfolded_predicates"]))
 
     def test_02_all_nine_adversarial_cheats_caught(self) -> None:
-        for label, mod, expected_tags in CHEAT_CASES:
+        """Runs all 13/13 adversarial cheat cases (retaining method name for CI backwards compat)."""
+        for label, mod, expected_tags, extra_args in CHEAT_CASES:
             with self.subTest(case=label):
                 rc, rep, ms, out, err = run_auditor(
                     [mod],
                     [FIXTURES_LIB],
                     root_prefixes=[mod],
+                    extra_args=extra_args,
                 )
                 found_tags = {v.get("code", "") for v in rep.get("violations", [])}
                 matched = bool(found_tags & expected_tags)
@@ -178,6 +205,8 @@ class TestAdversarialAICheats(unittest.TestCase):
         self.assertIn("SPEC_DRIFT", found_tags)
 
     def test_04_cryptproofs_quantum_dqi_smoke(self) -> None:
+        if not os.path.isfile(os.path.join(ROOT_DIR, "CryptProofs.lean")):
+            self.skipTest("Standalone lean_proof_audit checkout without parent CryptProofs repo")
         lp_proc = subprocess.run(
             ["lake", "env", "printenv", "LEAN_PATH"],
             cwd=ROOT_DIR,
@@ -186,22 +215,51 @@ class TestAdversarialAICheats(unittest.TestCase):
             check=True,
         )
         root_lean_path = lp_proc.stdout.strip().split(os.pathsep)
-        rc, rep, ms, out, err = run_auditor(
-            ["CryptProofs.QuantumDqiAndJohnsonSlice"],
-            root_lean_path,
-            root_prefixes=["CryptProofs.QuantumDqiAndJohnsonSlice"],
+        for mod in (
+            "CryptProofs.QuantumDqiAndJohnsonSlice",
+            "CryptProofs.QuantumYangBaxterAndPositiveInterp",
+        ):
+            rc, rep, ms, out, err = run_auditor(
+                [mod],
+                root_lean_path,
+                root_prefixes=[mod],
+            )
+            ok = rc == 0 and rep.get("status") == "PASS"
+            self.__class__.results_log.append({
+                "case": mod,
+                "kind": "integration_smoke",
+                "exit_code": rc,
+                "status": rep.get("status"),
+                "violation_count": len(rep.get("violations", [])),
+                "elapsed_ms": round(ms, 2),
+                "passed_assertion": ok,
+            })
+            self.assertEqual(rc, 0, f"{mod} smoke failed:\nSTDOUT:\n{out}\nSTDERR:\n{err}\nJSON:\n{rep}")
+
+    def test_05_clean_root_comparator_config_passes(self) -> None:
+        if not os.path.isfile(os.path.join(ROOT_DIR, "comparator_quantum.json")):
+            self.skipTest("Standalone lean_proof_audit checkout without parent CryptProofs repo")
+        lp_proc = subprocess.run(
+            ["lake", "env", "printenv", "LEAN_PATH"],
+            cwd=ROOT_DIR,
+            capture_output=True,
+            text=True,
+            check=True,
         )
-        ok = rc == 0 and rep.get("status") == "PASS"
-        self.__class__.results_log.append({
-            "case": "CryptProofs.QuantumDqiAndJohnsonSlice",
-            "kind": "integration_smoke",
-            "exit_code": rc,
-            "status": rep.get("status"),
-            "violation_count": len(rep.get("violations", [])),
-            "elapsed_ms": round(ms, 2),
-            "passed_assertion": ok,
-        })
-        self.assertEqual(rc, 0, f"QuantumDqiAndJohnsonSlice smoke failed:\nSTDOUT:\n{out}\nSTDERR:\n{err}\nJSON:\n{rep}")
+        root_lean_path = lp_proc.stdout.strip().split(os.pathsep)
+        cfg = os.path.join(ROOT_DIR, "comparator_quantum.json")
+        rc, rep, _ms, out, err = run_auditor(
+            ["Solution"],
+            root_lean_path,
+            root_prefixes=["Solution"],
+            extra_args=["--audit-comparator-config", cfg],
+        )
+        found_tags = {v.get("code", "") for v in rep.get("violations", [])}
+        self.assertNotIn(
+            "CHALLENGE_SOLUTION_IMPORT_COUPLING",
+            found_tags,
+            f"Unexpected coupling violation on root comparator_quantum.json:\n{out}\n{err}\n{rep}",
+        )
 
 
 if __name__ == "__main__":

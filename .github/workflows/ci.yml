@@ -36,10 +36,13 @@ jobs:
           sh /tmp/elan-init.sh -y --default-toolchain none
           rm -f /tmp/elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build zero-Mathlib lean_proof_audit and 9-vector fixtures
+      - name: Build zero-Mathlib lean_proof_audit v0.2.0 and 13-vector fixtures
         run: |
           lake --log-level=error build
           (cd benchmarks/fixtures && lake --log-level=error build)
-      - name: Run 9-vector adversarial AI proof-cheating benchmark
+      - name: Run 13-vector adversarial AI proof-cheating benchmark
         run: |
-          python3 benchmarks/test_adversarial_ai_cheats.py             TestAdversarialAICheats.test_01_clean_control_passes             TestAdversarialAICheats.test_02_all_nine_adversarial_cheats_caught             TestAdversarialAICheats.test_03_spec_drift_rejected
+          python3 benchmarks/test_adversarial_ai_cheats.py \
+            TestAdversarialAICheats.test_01_clean_control_passes \
+            TestAdversarialAICheats.test_02_all_nine_adversarial_cheats_caught \
+            TestAdversarialAICheats.test_03_spec_drift_rejected

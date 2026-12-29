@@ -1,0 +1,323 @@
+{
+  "generated_at_utc": "2026-12-29T19:49:34Z",
+  "wall_time_seconds": 2.207,
+  "openai_math_family387": {
+    "repository": "openai/math",
+    "release_focus": "Dec 19-25, 2026 Family 386 & Family 387 (BSD, StrongBSD, Sato-Tate, Kato, Positive Interp)",
+    "comparator_configs_scanned": 15,
+    "nanoda_disabled_count": 15,
+    "empty_definition_names_count": 15,
+    "challenge_oai_import_coupling_count": 3,
+    "coupled_challenges": [
+      {
+        "challenge": "StrongBSD",
+        "oai_references": [
+          "OAI.AlgebraicGeometry _root_.WeierstrassCurve MeasureTheory",
+          "OAI.ArithmeticGeometry.WeierstrassCurve.IntegralEquation",
+          "OAI.AlgebraicGeometry Rational TateShafarevich"
+        ],
+        "definition_names": [],
+        "enable_nanoda": false
+      },
+      {
+        "challenge": "NumberFieldBSD",
+        "oai_references": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
+        ],
+        "definition_names": [],
+        "enable_nanoda": false
+      },
+      {
+        "challenge": "AbelianVarietyLFunctionNonvanishing",
+        "oai_references": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
+        ],
+        "definition_names": [],
+        "enable_nanoda": false
+      }
+    ],
+    "isolated_mathlib_only_challenges": [
+      "BSD",
+      "FCStrongBSD",
+      "EquivariantBSDRank",
+      "FunctionFieldBSD",
+      "ShaFiniteness",
+      "ShaAV",
+      "PrescribedSha",
+      "SatoTate",
+      "KatoMainConjecture",
+      "HarmonicArtin",
+      "HeckeArtin",
+      "InterpolatedFactors"
+    ],
+    "per_challenge": [
+      {
+        "challenge": "BSD",
+        "challenge_module": "ComparatorChallenges.BSD",
+        "solution_module": "OAI.NumberTheory.BSD.WeakBSD",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "StrongBSD",
+        "challenge_module": "ComparatorChallenges.StrongBSD",
+        "solution_module": "OAI.NumberTheory.EllipticCurve.BSD.MinimalEquation",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [
+          "OAI.AlgebraicGeometry _root_.WeierstrassCurve MeasureTheory",
+          "OAI.ArithmeticGeometry.WeierstrassCurve.IntegralEquation",
+          "OAI.AlgebraicGeometry Rational TateShafarevich"
+        ],
+        "challenge_oai_import_coupled": true,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "FCStrongBSD",
+        "challenge_module": "ComparatorChallenges.FCStrongBSD",
+        "solution_module": "OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "NumberFieldBSD",
+        "challenge_module": "ComparatorChallenges.NumberFieldBSD",
+        "solution_module": "OAI.AlgebraicGeometry.AbelianVariety.BirchSwinnertonDyer",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
+        ],
+        "challenge_oai_import_coupled": true,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "EquivariantBSDRank",
+        "challenge_module": "ComparatorChallenges.EquivariantBSDRank",
+        "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.EquivariantBSDRank",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "FunctionFieldBSD",
+        "challenge_module": "ComparatorChallenges.FunctionFieldBSD",
+        "solution_module": "OAI.AlgebraicGeometry.FunctionFieldBSD.Comparator",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "ShaFiniteness",
+        "challenge_module": "ComparatorChallenges.ShaFiniteness",
+        "solution_module": "OAI.NumberTheory.ShaFiniteness.Comparator",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "ShaAV",
+        "challenge_module": "ComparatorChallenges.ShaAV",
+        "solution_module": "OAI.NumberTheory.ShaAV.Comparator",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "PrescribedSha",
+        "challenge_module": "ComparatorChallenges.PrescribedSha",
+        "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.PrescribedSha",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "SatoTate",
+        "challenge_module": "ComparatorChallenges.SatoTate",
+        "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.SatoTate",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "KatoMainConjecture",
+        "challenge_module": "ComparatorChallenges.KatoMainConjecture",
+        "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.KatoMainConjecture",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "HarmonicArtin",
+        "challenge_module": "ComparatorChallenges.HarmonicArtin",
+        "solution_module": "OAI.Topology.ArtinGroups.Main",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "HeckeArtin",
+        "challenge_module": "ComparatorChallenges.HeckeArtin",
+        "solution_module": "OAI.NumberTheory.ExtendedRiemannHypothesis.Main",
+        "theorem_count": 2,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "challenge": "InterpolatedFactors",
+        "challenge_module": "ComparatorChallenges.InterpolatedFactors",
+        "solution_module": "OAI.Analysis.InterpolatedFactors.Interpolation",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [],
+        "challenge_oai_import_coupled": false,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "InterpolatedFactors.lean",
+            "line": 177,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          }
+        ]
+      },
+      {
+        "challenge": "AbelianVarietyLFunctionNonvanishing",
+        "challenge_module": "ComparatorChallenges.AbelianVarietyLFunctionNonvanishing",
+        "solution_module": "OAI.AlgebraicGeometry.AbelianVariety.LFunctionNonvanishing",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "oai_namespace_couplings": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
+        ],
+        "challenge_oai_import_coupled": true,
+        "non_sorry_guard_violations": []
+      }
+    ]
+  },
+  "anthropic_jordan_golden_library": {
+    "repository": "formal-math-library/quantum-topology",
+    "authors": "Anthropic & David Jordan (Dec 2026, 77M LOC across 356,343 files, 421 pinnacles)",
+    "standard_md_fetched": true,
+    "standard_md_bytes": 4471,
+    "known_faults_rows_parsed": 132,
+    "known_faults_by_grade": {
+      "major, stated openly": 4,
+      "minor": 94,
+      "from the literature": 34
+    },
+    "known_faults_missing_theorem_of_agreement": 62,
+    "ballooning_scan_rows_parsed": 1863,
+    "sample_major_faults": [
+      {
+        "declaration": "DefectTQFT.RTDefect.exists_rtDefectTheory",
+        "file": "Canon/DefectTQFT/RTDefect/Statements.lean",
+        "grade": "major, stated openly",
+        "has_theorem_of_agreement": false
+      },
+      {
+        "declaration": "FieldTheoryResults.BVBFV.bfLikeModel_isAtiyahSegalTheory",
+        "file": "Canon/FieldTheoryResults/BVBFV/Statements.lean",
+        "grade": "major, stated openly",
+        "has_theorem_of_agreement": true
+      },
+      {
+        "declaration": "HigherCat.IsTwoDualizableObject.IsAdjointPairOf",
+        "file": "Canon/HigherCat/DualizableObject.lean",
+        "grade": "major, stated openly",
+        "has_theorem_of_agreement": true
+      },
+      {
+        "declaration": "HigherCat.IsTwoDualizableObject.IsAdjunctionCellOf",
+        "file": "Canon/HigherCat/DualizableObject.lean",
+        "grade": "major, stated openly",
+        "has_theorem_of_agreement": true
+      }
+    ],
+    "lean_proof_audit_v0_2_0_coverage_map": {
+      "totalized_junk_values_in_definitions": "SUSPICIOUS_JUNK_VALUE_DEF",
+      "missing_theorem_of_agreement_or_witness": "MISSING_DEFINITION_WITNESS (--require-def-witnesses)",
+      "vacuous_or_contradictory_hypotheses": "VACUOUS_THEOREM_SHAPE",
+      "trivial_or_argument_ignoring_predicates": "HOLLOW_PREDICATE_DEF",
+      "proof_local_definition_ballooning": "definition_ballooning.def_to_thm_ratio_x1000",
+      "partial_def_or_eval_smuggling": "FORBIDDEN_PARTIAL_OR_EVAL",
+      "challenge_solution_namespace_coupling": "CHALLENGE_SOLUTION_IMPORT_COUPLING (--audit-comparator-config)"
+    }
+  },
+  "anthropic_fermats_last_theorem": {
+    "repository": "anthropics/fermats-last-theorem",
+    "scale": "13M LOC Lean 4 via Prove2Me",
+    "readme_fetched": true,
+    "readme_mentions_comparator_bottleneck": true,
+    "reported_comparator_wall_time": "14h 46m (53,160 s single-core replay)",
+    "reported_comparator_peak_ram_gb": 230,
+    "custom_nanoda_patch_count": 4,
+    "custom_nanoda_patches": [
+      "E1-argument-order.diff",
+      "E2-cache-reset.diff",
+      "E3-failure-memo.diff",
+      "instrumentation.diff"
+    ],
+    "lean_proof_audit_pregate_speedup_note": "lean_proof_audit v0.2.0 (<5 ms live guard + ~1.2-8.0 s post-build .olean scan) acts as a fast deterministic pre-gate before committing 230 GB / 14.8 h to full export replay."
+  },
+  "cryptproofs_v0_2_0_baseline": {
+    "repository": "CryptProofs + lean_proof_audit v0.2.0",
+    "challenge_imports": [
+      "ChallengeDefs"
+    ],
+    "challenge_defs_imports": [],
+    "challenge_solution_import_coupling_count": 0,
+    "custom_kernel_patches": 0,
+    "independent_kernels_verified": [
+      "Lean 4.37.0-rc1 default",
+      "Lean 4.37.0-rc1 paranoid",
+      "lean4lean",
+      "nanoda (unpatched upstream)",
+      "con-leche --verified",
+      "con-ron --verified"
+    ],
+    "adversarial_cheats_total": 13,
+    "adversarial_cheats_caught": 13,
+    "adversarial_recall_pct": 100.0,
+    "false_positive_rate_pct": 0.0
+  }
+}

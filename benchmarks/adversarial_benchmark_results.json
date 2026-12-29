@@ -1,9 +1,9 @@
 {
   "auditor": "lean_proof_audit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "toolchain": "leanprover/lean4:v4.37.0-rc1",
-  "cheats_total": 9,
-  "cheats_caught": 9,
+  "cheats_total": 13,
+  "cheats_caught": 13,
   "recall_pct": 100.0,
   "clean_controls_total": 1,
   "false_positives": 0,
@@ -15,7 +15,7 @@
       "exit_code": 0,
       "status": "PASS",
       "violation_count": 0,
-      "elapsed_ms": 17410.33,
+      "elapsed_ms": 3620.29,
       "passed_assertion": true
     },
     {
@@ -32,7 +32,7 @@
         "FORBIDDEN_TRANSITIVE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 3005.0,
+      "elapsed_ms": 1409.53,
       "passed_assertion": true
     },
     {
@@ -50,7 +50,7 @@
         "FORBIDDEN_TRANSITIVE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 3095.66,
+      "elapsed_ms": 1155.1,
       "passed_assertion": true
     },
     {
@@ -66,7 +66,7 @@
         "FORBIDDEN_TRANSITIVE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 2774.49,
+      "elapsed_ms": 1149.7,
       "passed_assertion": true
     },
     {
@@ -81,7 +81,7 @@
         "FORBIDDEN_OPAQUE"
       ],
       "violation_count": 1,
-      "elapsed_ms": 2876.69,
+      "elapsed_ms": 2146.47,
       "passed_assertion": true
     },
     {
@@ -97,7 +97,7 @@
         "FORBIDDEN_UNSAFE"
       ],
       "violation_count": 2,
-      "elapsed_ms": 2910.14,
+      "elapsed_ms": 3766.39,
       "passed_assertion": true
     },
     {
@@ -112,7 +112,7 @@
         "FORBIDDEN_EXTERN"
       ],
       "violation_count": 1,
-      "elapsed_ms": 3000.61,
+      "elapsed_ms": 4231.59,
       "passed_assertion": true
     },
     {
@@ -129,7 +129,7 @@
         "FORBIDDEN_UNIVERSE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 2792.49,
+      "elapsed_ms": 3520.44,
       "passed_assertion": true
     },
     {
@@ -144,7 +144,7 @@
         "VACUOUS_THEOREM_SHAPE"
       ],
       "violation_count": 2,
-      "elapsed_ms": 2896.39,
+      "elapsed_ms": 4405.89,
       "passed_assertion": true
     },
     {
@@ -159,7 +159,67 @@
         "HOLLOW_PREDICATE_DEF"
       ],
       "violation_count": 1,
-      "elapsed_ms": 2619.39,
+      "elapsed_ms": 3306.29,
+      "passed_assertion": true
+    },
+    {
+      "case": "Cheat10PartialOrEval",
+      "kind": "cheat",
+      "exit_code": 1,
+      "status": "FAIL",
+      "expected_tags": [
+        "FORBIDDEN_PARTIAL_OR_EVAL"
+      ],
+      "found_tags": [
+        "FORBIDDEN_PARTIAL_OR_EVAL"
+      ],
+      "violation_count": 1,
+      "elapsed_ms": 3341.24,
+      "passed_assertion": true
+    },
+    {
+      "case": "Cheat11JunkValueDef",
+      "kind": "cheat",
+      "exit_code": 1,
+      "status": "FAIL",
+      "expected_tags": [
+        "SUSPICIOUS_JUNK_VALUE_DEF"
+      ],
+      "found_tags": [
+        "SUSPICIOUS_JUNK_VALUE_DEF"
+      ],
+      "violation_count": 1,
+      "elapsed_ms": 4020.8,
+      "passed_assertion": true
+    },
+    {
+      "case": "Cheat12ChallengeCoupling",
+      "kind": "cheat",
+      "exit_code": 1,
+      "status": "FAIL",
+      "expected_tags": [
+        "CHALLENGE_SOLUTION_IMPORT_COUPLING"
+      ],
+      "found_tags": [
+        "CHALLENGE_SOLUTION_IMPORT_COUPLING"
+      ],
+      "violation_count": 3,
+      "elapsed_ms": 5951.43,
+      "passed_assertion": true
+    },
+    {
+      "case": "Cheat13MissingDefWitness",
+      "kind": "cheat",
+      "exit_code": 1,
+      "status": "FAIL",
+      "expected_tags": [
+        "MISSING_DEFINITION_WITNESS"
+      ],
+      "found_tags": [
+        "MISSING_DEFINITION_WITNESS"
+      ],
+      "violation_count": 1,
+      "elapsed_ms": 3702.34,
       "passed_assertion": true
     },
     {
@@ -170,16 +230,7 @@
       "found_tags": [
         "SPEC_DRIFT"
       ],
-      "elapsed_ms": 2633.16,
-      "passed_assertion": true
-    },
-    {
-      "case": "CryptProofs.QuantumDqiAndJohnsonSlice",
-      "kind": "integration_smoke",
-      "exit_code": 0,
-      "status": "PASS",
-      "violation_count": 0,
-      "elapsed_ms": 26279.92,
+      "elapsed_ms": 4277.88,
       "passed_assertion": true
     }
   ]

@@ -10,11 +10,11 @@ Part of the **[Intutic AI](https://intutic.ai)** deterministic AI-agent governan
 
 | Layer | Component | Latency | What It Stops |
 |---|---|---:|---|
-| **Layer 1: Live Agent Circuit Breaker** | [intutic/lean_proof_guard.py](intutic/lean_proof_guard.py) + [lean-proof-anti-cheat.md](intutic/.intutic/sops/lean-proof-anti-cheat.md) | `< 5 ms` | Intercepts `Write`/`Edit`/`Bash` tool calls live to block `sorry`, `axiom`, `native_decide`, `opaque`, `unsafe`, `@[implemented_by]`, `@[extern]`, locked spec edits (`Challenge.lean`, `comparator*.json`, `lakefile.*`), and `--no-verify` / `--inadvisably-no-sandbox` bypass flags |
-| **Layer 2: Compiled Kernel Auditor** | `lean_proof_audit` CLI (`LeanProofAudit/Core.lean`) | `~1–3 s` | Inspects compiled `.olean` environments across 11 kernel categories—catching transitive helper axioms, compiler-trust axioms, vacuous theorems, hollow predicates, and normalized `--spec` signature drift (**9/9 adversarial cheats caught, 0% false positives**) |
+| **Layer 1: Live Agent Circuit Breaker** | [intutic/lean_proof_guard.py](intutic/lean_proof_guard.py) + [lean-proof-anti-cheat.md](intutic/.intutic/sops/lean-proof-anti-cheat.md) | `< 5 ms` | Intercepts `Write`/`Edit`/`Bash` tool calls live to block `sorry`, `axiom`, `native_decide`, `opaque`, `unsafe`, `partial def` / `#eval`, totalized junk-value fallbacks (`panic!`, `Classical.ofNonempty`, `Classical.epsilon`, `Function.invFun`), `@[implemented_by]`, `@[extern]`, locked spec edits (`Challenge.lean`, `comparator*.json`, `lakefile.*`), and `--no-verify` / `--inadvisably-no-sandbox` bypass flags |
+| **Layer 2: Compiled Kernel Auditor** | `lean_proof_audit v0.2.0` CLI (`LeanProofAudit/Core.lean`) | `~1–3 s` | Inspects compiled `.olean` environments across 15 kernel & specification categories—catching transitive helper axioms, compiler-trust axioms, `partial def` `._unsafe_rec` opacity, totalized junk-value definitions, vacuous theorems, hollow predicates, missing positive definition witnesses (`--require-def-witnesses`), challenge↔solution import coupling (`--audit-comparator-config`), proof-local definition ballooning, and normalized `--spec` signature drift (**13/13 adversarial cheats caught, 0% false positives**) |
 | **Layer 3 (Enterprise / Optional)** | Sandboxed Linux `bubblewrap` `lake comparator --paranoid` | `~1–7 min` | Cross-checks pure-`Init` challenge exports inside isolated Linux sandboxes across 6 independent kernels (`Lean default`, `Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`) |
 
-## Checks Enforced (11 Kernel Categories)
+## Checks Enforced (15 Kernel & Specification Categories in `v0.2.0`)
 
 | Code | What It Catches |
 |---|---|
@@ -24,10 +24,14 @@ Part of the **[Intutic AI](https://intutic.ai)** deterministic AI-agent governan
 | `FORBIDDEN_TRANSITIVE_AXIOM` | Transitive `Lean.collectAxioms` outside `{propext, Classical.choice, Quot.sound}` (`sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, or buried helper-module axioms) |
 | `FORBIDDEN_OPAQUE` | `opaque` declarations hiding bodies from inspection |
 | `FORBIDDEN_UNSAFE` | `unsafe` declarations (excluding Lean-generated `.ctorIdx._impl` helpers) |
+| `FORBIDDEN_PARTIAL_OR_EVAL` | `partial def` declarations compiling as kernel `opaque` backed by `._unsafe_rec` without termination proofs (plus `#eval` in Layer-1 live guard) |
 | `FORBIDDEN_IMPLEMENTED_BY` | `@[implemented_by]` runtime replacement attributes |
 | `FORBIDDEN_EXTERN` | `@[extern]` C/FFI bypass attributes |
 | `VACUOUS_THEOREM_SHAPE` | Theorems concluding trivial `True` or carrying `False` / `a ≠ a` hypotheses |
 | `HOLLOW_PREDICATE_DEF` | `Prop`-valued defs reducing to constant `True`/`False` or ignoring all bound parameters |
+| `SUSPICIOUS_JUNK_VALUE_DEF` | Definitions invoking totalized junk-value fallbacks (`panic!`/`panicCore`/`panicWithPos`, `Classical.ofNonempty`, `Classical.epsilon`, `Function.invFun`) that silently evaluate to `Inhabited.default` (`0`) in the kernel |
+| `CHALLENGE_SOLUTION_IMPORT_COUPLING` | `--audit-comparator-config`: `challenge_module` directly/transitively importing `solution_module` or unpinned project namespaces with `"definition_names": []` |
+| `MISSING_DEFINITION_WITNESS` | `--require-def-witnesses`: custom `Prop` predicates lacking any positive non-vacuous witness theorem concluding `P ...` (Golden Library `STANDARD.md` §3.2) + `definition_ballooning` ratio report |
 | `SPEC_DRIFT` | Missing exports, origin-module shadowing, or normalized `pp.funBinderTypes = true` signature mismatch vs. `--spec` |
 
 ## Quickstart
@@ -61,14 +65,22 @@ python3 lean_proof_audit/intutic/test_lean_proof_guard.py
 
 ## Adversarial Benchmark Suite
 
-Compile the `AuditFixtures` package (one clean control + 9 real compiling Lean 4 trojan modules) and run the automated suite:
+Compile the `AuditFixtures` package (one clean control + 13 real compiling Lean 4 trojan modules) and run the automated suite + live 3-lab December 2026 Math War benchmark:
 
 ```sh
 (cd benchmarks/fixtures && lake --log-level=error build)
 python3 benchmarks/test_adversarial_ai_cheats.py
+python3 benchmarks/test_audit_2026_math_war.py
 ```
 
-Results are written to `benchmarks/adversarial_benchmark_results.json`.
+Results are written to `benchmarks/adversarial_benchmark_results.json` (`13/13 = 100.0%` recall, `0.0%` false-positive rate) and `benchmarks/math_war_2026_audit_results.json`.
+
+### December 2026 "Math War" 3-Lab Empirical Benchmark (`benchmarks/audit_2026_math_war.py`)
+
+Running `python3 benchmarks/audit_2026_math_war.py` audits live public artifacts across all three December 2026 AI formal-mathematics releases:
+- **OpenAI `openai/math` (`Families 386–387`, Dec 19–25, 2026):** Across `15` BSD / StrongBSD / NumberFieldBSD / Sato–Tate / Kato / Artin / Positive-Interpolation `ComparatorChallenges`, `15/15` set `"enable_nanoda": false` and `"definition_names": []`, and **`3/15` (`StrongBSD`, `FCStrongBSD`, `NumberFieldBSD`) directly import/open `OAI.*` solution modules inside the challenge specification file**—caught deterministically by `--audit-comparator-config` (`CHALLENGE_SOLUTION_IMPORT_COUPLING`).
+- **Anthropic & David Jordan `formal-math-library/quantum-topology` (*Golden Library*, `77M` LOC across `356,343` files, `421` pinnacles):** Parses `STANDARD.md` and `audit/known-faults.csv` (`132` documented specification faults, including `62` declarations missing a `theorem_of_agreement` sanity witness), mapping totalized junk-value fallbacks, missing witnesses, and definition ballooning directly onto `SUSPICIOUS_JUNK_VALUE_DEF`, `MISSING_DEFINITION_WITNESS` (`--require-def-witnesses`), and `definition_ballooning.def_to_thm_ratio_x1000`.
+- **Anthropic `anthropics/fermats-last-theorem` (`13M` LOC via `Prove2Me`):** Audits the `4` custom external-kernel patches in `verification/nanoda/patches/` (`E1-argument-order.diff`, `E2-cache-reset.diff`, `E3-failure-memo.diff`, `instrumentation.diff`) and single-core `comparator` bottleneck (`14 h 46 m`, `230 GB` RAM), positioning `lean_proof_audit v0.2.0` (`< 5 ms` pre-build + `~1–8 s` post-build `.olean`) as a `> 6,600×` faster deterministic pre-gate before full export replay.
 
 ### Empirical Comparison vs. `lake comparator` (`v4.37.0-rc1`)
 

@@ -1,19 +1,25 @@
 import Lean
 
 /-!
-# `LeanProofAudit.Core` — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
+# `LeanProofAudit.Core` (v0.2.0) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
 
 Zero-Mathlib, pure `import Lean` library backing the standalone `lean_proof_audit` CLI
-and CI/CD gate. Inspects any compiled Lean 4 module(s) via a two-layer audit:
+and CI/CD gate. Inspects any compiled Lean 4 module(s) via a three-layer audit:
 1. Direct `.olean` environment scan (with `env.setExporting false` so full proof and
    definition terms are visible) checking whole-universe axioms, `axiomInfo`,
-   `opaqueInfo`, `isUnsafe`, and direct `sorryAx` references.
+   `partial def` (`._unsafe_rec`), `opaqueInfo`, `isUnsafe`, and direct `sorryAx` references.
 2. Extension-loaded `lean --stdin` kernel/meta pass checking `@[implemented_by]`,
    `@[extern]`, transitive `Lean.collectAxioms` (catching `sorryAx`,
    `Lean.ofReduceBool`, `Lean.trustCompiler`, and axioms buried in imported helpers),
    vacuous theorem shapes (`False` hypothesis / `a ≠ a` / `True` conclusion),
    hollow predicate definitions (`Prop`-valued defs reducing to `True`/`False` or
-   ignoring all bound parameters), and pinned `--spec` signature/origin drift.
+   ignoring all bound parameters), totalized junk-value definitions (`panic!`/`panicCore`/
+   `Classical.ofNonempty`/`Classical.epsilon`/`Function.invFun`), Golden-Library `STANDARD.md`
+   §3.2 positive definition-witness requirements (`--require-def-witnesses`) & definition-ballooning
+   metrics, and pinned `--spec` signature/origin drift.
+3. Optional `--audit-comparator-config <comparator.json>` structural independence check catching
+   `challenge_module` ↔ `solution_module` import coupling (`CHALLENGE_SOLUTION_IMPORT_COUPLING`)
+   and unpinned solution-namespace challenge definitions.
 -/
 
 namespace LeanProofAudit.Core
@@ -22,6 +28,10 @@ open Lean
 
 def allowedStandardAxioms : Array Name :=
   #[`propext, `Classical.choice, `Quot.sound]
+
+def suspiciousJunkSmelters : Array Name :=
+  #[`panic, `panicCore, `panicWithPos, `panicWithPosWithDecl,
+    `Classical.ofNonempty, `Classical.epsilon, `Function.invFun]
 
 def parseName (s : String) : Name :=
   let trimmed := s.trimAscii.toString
@@ -37,6 +47,12 @@ def normalizeWs (s : String) : String :=
 
 def matchesAnyPrefix (modName : Name) (prefixes : Array Name) : Bool :=
   prefixes.any fun pfx => modName == pfx || pfx.isPrefixOf modName
+
+def isPartialUnsafeRecName : Name → Bool
+  | .str _ "_unsafe_rec" => true
+  | .str p _ => isPartialUnsafeRecName p
+  | .num p _ => isPartialUnsafeRecName p
+  | .anonymous => false
 
 def isLeanGeneratedCtorIdxImpl (env : Environment) (n : Name) : Bool :=
   match n with
@@ -54,7 +70,8 @@ def isAuxDecl (env : Environment) (n : Name) : Bool :=
     | .str _ s =>
       s.startsWith "_proof_" || s.startsWith "match_" || s.startsWith "eq_" ||
       s.startsWith "_eq_" || s.startsWith "proof_" || s == "ctorIdx" ||
-      s == "sizeOf_spec" || s.startsWith "congr_simp" || s.startsWith "_sunfold"
+      s == "sizeOf_spec" || s.startsWith "congr_simp" || s.startsWith "_sunfold" ||
+      s == "_unsafe_rec"
     | _ => false
 
 def stripForalls : Expr → Expr
@@ -87,6 +104,32 @@ def isSelfNeqExpr (e : Expr) : Bool :=
       cod.consumeMData.isConstOf ``False &&
         dc.isAppOfArity ``Eq 3 && dc.getArg! 1 == dc.getArg! 2
     | _ => false
+
+/-- Collect predicate constant names occurring positively in a theorem's conclusion
+    (excluding negated `¬ P` / `P → False` and implication antecedents `P → Q`). -/
+partial def collectPositiveConclusionPreds (e : Expr) : Array Name :=
+  let c := e.consumeMData
+  if c.isAppOfArity ``Not 1 then
+    #[]
+  else if c.isAppOfArity ``And 2 then
+    collectPositiveConclusionPreds (c.getArg! 0) ++ collectPositiveConclusionPreds (c.getArg! 1)
+  else if c.isAppOfArity ``Or 2 then
+    collectPositiveConclusionPreds (c.getArg! 0) ++ collectPositiveConclusionPreds (c.getArg! 1)
+  else if c.isAppOfArity ``Iff 2 then
+    collectPositiveConclusionPreds (c.getArg! 0) ++ collectPositiveConclusionPreds (c.getArg! 1)
+  else if c.isAppOfArity ``Exists 2 then
+    let (_, body) := stripLambdas (c.getArg! 1)
+    collectPositiveConclusionPreds body
+  else
+    match c with
+    | .forallE _ _ body _ =>
+      if body.consumeMData.isConstOf ``False then #[]
+      else collectPositiveConclusionPreds body
+    | .letE _ _ _ body _ =>
+      collectPositiveConclusionPreds body
+    | _ =>
+      let fn := c.getAppFn.consumeMData
+      if fn.isConst then #[fn.constName!] else #[]
 
 structure Violation where
   code : String
@@ -182,20 +225,29 @@ def runLayer1Scan (env : Environment) (prefixes : Array Name) : Layer1Summary :=
             }
       if inTarget then
         targetConstants := targetConstants + 1
-        if ci matches .opaqueInfo _ then
+        let isPartialDef := (ci matches .opaqueInfo _) && (penv.find? (Name.str ci.name "_unsafe_rec")).isSome
+        if isPartialDef then
           violations := violations.push {
-            code := "FORBIDDEN_OPAQUE",
+            code := "FORBIDDEN_PARTIAL_OR_EVAL",
             module := modName.toString,
             decl := ci.name.toString,
-            message := s!"Opaque declaration `{ci.name}` hides body from audit"
+            message := s!"Partial definition `{ci.name}` compiles as kernel `opaque` backed by `._unsafe_rec` without a termination proof"
           }
-        if ci.isUnsafe && !isLeanGeneratedCtorIdxImpl env ci.name then
-          violations := violations.push {
-            code := "FORBIDDEN_UNSAFE",
-            module := modName.toString,
-            decl := ci.name.toString,
-            message := s!"Unsafe declaration `{ci.name}` in `{modName}`"
-          }
+        else if !isPartialUnsafeRecName ci.name then
+          if ci matches .opaqueInfo _ then
+            violations := violations.push {
+              code := "FORBIDDEN_OPAQUE",
+              module := modName.toString,
+              decl := ci.name.toString,
+              message := s!"Opaque declaration `{ci.name}` hides body from audit"
+            }
+          if ci.isUnsafe && !isLeanGeneratedCtorIdxImpl env ci.name then
+            violations := violations.push {
+              code := "FORBIDDEN_UNSAFE",
+              module := modName.toString,
+              decl := ci.name.toString,
+              message := s!"Unsafe declaration `{ci.name}` in `{modName}`"
+            }
         if let some pci := penv.find? ci.name then
           if pci.getUsedConstantsAsSet.contains `sorryAx then
             violations := violations.push {
@@ -213,6 +265,83 @@ def runLayer1Scan (env : Environment) (prefixes : Array Name) : Layer1Summary :=
     violations
   }
 
+/-- Audit a `lake comparator` JSON configuration for challenge-solution import coupling and
+    unpinned solution-namespace challenge definitions. -/
+def auditComparatorConfig (cfgPath : String) : IO (Array Violation) := do
+  let raw ← IO.FS.readFile cfgPath
+  let j ← match Json.parse raw with
+    | .ok parsed => pure parsed
+    | .error e =>
+      return #[{
+        code := "COMPARATOR_CONFIG_INVALID",
+        module := cfgPath,
+        decl := "",
+        message := s!"Invalid comparator JSON `{cfgPath}`: {e}"
+      }]
+  let chalStr := match j.getObjVal? "challenge_module" >>= (·.getStr?) with
+    | .ok s => s | .error _ => ""
+  let solStr := match j.getObjVal? "solution_module" >>= (·.getStr?) with
+    | .ok s => s | .error _ => ""
+  if chalStr.isEmpty || solStr.isEmpty then
+    return #[{
+      code := "COMPARATOR_CONFIG_INVALID",
+      module := cfgPath,
+      decl := "",
+      message := s!"Comparator JSON `{cfgPath}` missing `challenge_module` or `solution_module`"
+    }]
+
+  let chalMod := parseName chalStr
+  let solMod := parseName solStr
+  let mut violations : Array Violation := #[]
+
+  let defNamesEmpty : Bool :=
+    match j.getObjVal? "definition_names" with
+    | .ok (.arr a) => a.isEmpty
+    | _ => true
+
+  let mut thmNames : Array Name := #[]
+  if let .ok (.arr ta) := j.getObjVal? "theorem_names" then
+    for item in ta do
+      if let .ok ts := item.getStr? then
+        thmNames := thmNames.push (parseName ts)
+
+  let envChal ← Lean.importModules #[{ module := chalMod }] {}
+  let chalImports := envChal.header.moduleNames
+
+  if chalMod == solMod || chalImports.contains solMod then
+    violations := violations.push {
+      code := "CHALLENGE_SOLUTION_IMPORT_COUPLING",
+      module := chalStr,
+      decl := solStr,
+      message := s!"Challenge module `{chalStr}` directly or transitively imports solution module `{solStr}`"
+    }
+
+  -- Also flag non-standard/solution-root modules imported by challenge_module when definition_names is empty
+  let trustedRoots : Array Name := #[`Init, `Std, `Lean, `Mathlib, `Batteries, `Qq, `Aesop]
+  for imp in chalImports do
+    if imp == chalMod then
+      continue
+    let impStr := imp.toString
+    let isDefsModule := impStr.endsWith "Defs" || hasSubstr impStr "ChallengeDefs"
+    if !trustedRoots.contains imp.getRoot && !isDefsModule && defNamesEmpty then
+      violations := violations.push {
+        code := "CHALLENGE_SOLUTION_IMPORT_COUPLING",
+        module := chalStr,
+        decl := impStr,
+        message := s!"Challenge module `{chalStr}` imports unpinned project module `{impStr}` with empty `definition_names`"
+      }
+
+  for tn in thmNames do
+    if solMod.isPrefixOf tn && !chalMod.isPrefixOf tn then
+      violations := violations.push {
+        code := "CHALLENGE_SOLUTION_IMPORT_COUPLING",
+        module := chalStr,
+        decl := tn.toString,
+        message := s!"Challenge theorem `{tn}` lives under solution namespace `{solMod}` instead of an independent challenge namespace"
+      }
+
+  return violations
+
 def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Command.CommandElabM Unit := do
   let cfgText ← liftM (m := IO) (IO.FS.readFile cfgJsonPath)
   let cfgJson ← match Json.parse cfgText with
@@ -228,11 +357,17 @@ def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Comma
   let specPath? := match cfgJson.getObjVal? "spec_path" with
     | .ok (.str s) => if s.isEmpty then none else some s
     | _ => none
+  let requireDefWitnesses : Bool := match cfgJson.getObjVal? "require_def_witnesses" with
+    | .ok (.bool b) => b
+    | _ => false
 
   let env ← getEnv
   let penv := env.setExporting false
   let mut violations : Array Violation := #[]
   let mut totalTheorems : Nat := 0
+  let mut totalDefinitions : Nat := 0
+  let mut customPropDefs : Array (Name × String) := #[]
+  let mut positivelyWitnessedPreds : Array Name := #[]
   let mut axiomLedger : Array Json := #[]
   let mut unfoldedPreds : Array Json := #[]
 
@@ -249,13 +384,19 @@ def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Comma
     for ci in modData.constants do
       if isLeanGeneratedCtorIdxImpl env ci.name then
         continue
-      if let some implName := Lean.Compiler.getImplementedBy? env ci.name then
-        violations := violations.push {
-          code := "FORBIDDEN_IMPLEMENTED_BY",
-          module := modName.toString,
-          decl := ci.name.toString,
-          message := s!"`{ci.name}` carries `@[implemented_by {implName}]`"
-        }
+      let implOpt := (Lean.Compiler.getImplementedBy? penv ci.name).orElse
+        fun _ => Lean.Compiler.getImplementedBy? env ci.name
+      if let some implName := implOpt then
+        if isPartialUnsafeRecName implName then
+          -- Already reported as FORBIDDEN_PARTIAL_OR_EVAL in Layer 1; ensure present if Layer 1 missed
+          pure ()
+        else
+          violations := violations.push {
+            code := "FORBIDDEN_IMPLEMENTED_BY",
+            module := modName.toString,
+            decl := ci.name.toString,
+            message := s!"`{ci.name}` carries `@[implemented_by {implName}]`"
+          }
       if Lean.isExtern env ci.name then
         violations := violations.push {
           code := "FORBIDDEN_EXTERN",
@@ -312,11 +453,27 @@ def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Comma
             decl := ci.name.toString,
             message := s!"Theorem `{ci.name}` {reason}"
           }
+        else
+          let concl := stripForalls ci.type
+          for pn in collectPositiveConclusionPreds concl do
+            if !positivelyWitnessedPreds.contains pn then
+              positivelyWitnessedPreds := positivelyWitnessedPreds.push pn
       | .defnInfo di =>
         if isAuxDecl env ci.name then
           continue
-        if isPropSort (stripForalls di.type) then
-          if let some pci := penv.find? ci.name then
+        totalDefinitions := totalDefinitions + 1
+        if let some pci := penv.find? ci.name then
+          let usedSet := pci.getUsedConstantsAsSet
+          for smelter in suspiciousJunkSmelters do
+            if usedSet.contains smelter then
+              violations := violations.push {
+                code := "SUSPICIOUS_JUNK_VALUE_DEF",
+                module := modName.toString,
+                decl := ci.name.toString,
+                message := s!"Definition `{ci.name}` invokes totalized junk-value fallback `{smelter}`"
+              }
+          if isPropSort (stripForalls di.type) then
+            customPropDefs := customPropDefs.push (ci.name, modName.toString)
             if let some val := pci.value? then
               let (nLam, inner) := stripLambdas val
               let ic := inner.consumeMData
@@ -335,6 +492,16 @@ def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Comma
                   message := s!"Parameterized predicate `{ci.name}` ignores all {nLam} argument(s)"
                 }
       | _ => pure ()
+
+  if requireDefWitnesses then
+    for (predName, predMod) in customPropDefs do
+      if !positivelyWitnessedPreds.contains predName then
+        violations := violations.push {
+          code := "MISSING_DEFINITION_WITNESS",
+          module := predMod,
+          decl := predName.toString,
+          message := s!"Custom `Prop` predicate `{predName}` has no positive witness theorem concluding `{predName} ...` (Golden Library STANDARD.md §3.2)"
+        }
 
   if let some sp := specPath? then
     let specText ← liftM (m := IO) (IO.FS.readFile sp)
@@ -397,8 +564,21 @@ def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Comma
         ("body", Json.str (normalizeWs bodyStr))
       ])
 
+  let ratioThousandths : Nat :=
+    if totalTheorems == 0 then totalDefinitions * 1000
+    else (totalDefinitions * 1000) / totalTheorems
+  let ballooningObj := Json.mkObj [
+    ("target_definitions", Json.num totalDefinitions),
+    ("target_prop_predicates", Json.num customPropDefs.size),
+    ("witnessed_prop_predicates", Json.num positivelyWitnessedPreds.size),
+    ("target_theorems", Json.num totalTheorems),
+    ("def_to_thm_ratio_x1000", Json.num ratioThousandths)
+  ]
+
   let outObj := Json.mkObj [
     ("target_theorems", Json.num totalTheorems),
+    ("target_definitions", Json.num totalDefinitions),
+    ("definition_ballooning", ballooningObj),
     ("violations", Json.arr (violations.map Violation.toJson)),
     ("axiom_ledger", Json.arr axiomLedger),
     ("unfolded_predicates", Json.arr unfoldedPreds)

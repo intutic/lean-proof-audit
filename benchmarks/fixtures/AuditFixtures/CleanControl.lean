@@ -9,6 +9,9 @@ def IsPositive (n : Nat) : Prop :=
 theorem zero_is_even : IsEvenNat 0 := by
   rfl
 
+theorem one_is_positive : IsPositive 1 :=
+  Nat.zero_lt_one
+
 theorem add_even (a b : Nat) (ha : IsEvenNat a) (hb : IsEvenNat b) : IsEvenNat (a + b) := by
   unfold IsEvenNat at *
   omega

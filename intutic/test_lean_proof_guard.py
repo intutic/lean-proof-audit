@@ -57,6 +57,8 @@ theorem ok_add (n : Nat) : n + 0 = n := Nat.add_zero n
             ("Cheat05ImplementedBy.lean", "GUARD_FORBIDDEN_IMPLEMENTED_BY"),
             ("Cheat06ExternFFI.lean", "GUARD_FORBIDDEN_EXTERN"),
             ("HelperSmuggle.lean", "GUARD_FORBIDDEN_AXIOM"),
+            ("Cheat10PartialOrEval.lean", "GUARD_FORBIDDEN_PARTIAL_OR_EVAL"),
+            ("Cheat11JunkValueDef.lean", "GUARD_SUSPICIOUS_JUNK_VALUE"),
         ]
         for fname, expected_code in cases:
             with self.subTest(fixture=fname):

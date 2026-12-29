@@ -7,6 +7,8 @@ private structure CliArgs where
   rootPrefixes : Array String := #[]
   projectDir : Option String := none
   specPath : Option String := none
+  comparatorConfigPath : Option String := none
+  requireDefWitnesses : Bool := false
   jsonOut : Option String := none
 
 private def parseCli (args : List String) : Except String CliArgs := do
@@ -17,9 +19,11 @@ private def parseCli (args : List String) : Except String CliArgs := do
     | "--root-prefix" :: p :: tl => go tl { acc with rootPrefixes := acc.rootPrefixes.push p }
     | "--project-dir" :: d :: tl => go tl { acc with projectDir := some d }
     | "--spec" :: s :: tl => go tl { acc with specPath := some s }
+    | "--audit-comparator-config" :: c :: tl => go tl { acc with comparatorConfigPath := some c }
+    | "--require-def-witnesses" :: tl => go tl { acc with requireDefWitnesses := true }
     | "--json" :: j :: tl => go tl { acc with jsonOut := some j }
     | "--help" :: _ | "-h" :: _ =>
-      .error "Usage: lean_proof_audit --module <Mod> [--root-prefix <Pfx>] [--project-dir <Dir>] [--spec <spec.json>] [--json <out.json>]"
+      .error "Usage: lean_proof_audit --module <Mod> [--root-prefix <Pfx>] [--project-dir <Dir>] [--spec <spec.json>] [--audit-comparator-config <comparator.json>] [--require-def-witnesses] [--json <out.json>]"
     | bad :: _ => .error s!"Unknown or incomplete flag: {bad}"
   let parsed ← go args {}
   if parsed.modules.isEmpty then
@@ -66,13 +70,18 @@ def main (args : List String) : IO UInt32 := do
   let env ← Lean.importModules imports {}
   let l1 := runLayer1Scan env prefixes
 
+  let mut compViolations : Array Violation := #[]
+  if let some cpath := cli.comparatorConfigPath then
+    compViolations ← auditComparatorConfig cpath
+
   -- Spawn extension-loaded official Lean kernel for Meta/Compiler pass
   let pid ← IO.monoNanosNow
   let cfgPath := s!"/tmp/lpa_cfg_{pid}.json"
   let metaOutPath := s!"/tmp/lpa_meta_{pid}.json"
   let cfgObj := Json.mkObj [
     ("root_prefixes", Json.arr (prefixes.map fun p => Json.str p.toString)),
-    ("spec_path", Json.str (cli.specPath.getD ""))
+    ("spec_path", Json.str (cli.specPath.getD "")),
+    ("require_def_witnesses", Json.bool cli.requireDefWitnesses)
   ]
   IO.FS.writeFile cfgPath cfgObj.compress
 
@@ -93,8 +102,10 @@ def main (args : List String) : IO UInt32 := do
     env := childEnv
   } (some stdinScript)
 
-  let mut allViolations := l1.violations
+  let mut allViolations := l1.violations ++ compViolations
   let mut targetTheorems : Nat := 0
+  let mut targetDefinitions : Nat := 0
+  let mut ballooningJson : Json := Json.mkObj []
   let mut axiomLedger : Array Json := #[]
   let mut unfoldedPreds : Array Json := #[]
 
@@ -118,6 +129,10 @@ def main (args : List String) : IO UInt32 := do
     | .ok mj =>
       if let .ok (.num n) := mj.getObjVal? "target_theorems" then
         targetTheorems := n.toString.toNat?.getD 0
+      if let .ok (.num nd) := mj.getObjVal? "target_definitions" then
+        targetDefinitions := nd.toString.toNat?.getD 0
+      if let .ok bj := mj.getObjVal? "definition_ballooning" then
+        ballooningJson := bj
       if let .ok (.arr va) := mj.getObjVal? "violations" then
         for vj in va do
           if let some v := Violation.fromJson? vj then
@@ -133,7 +148,7 @@ def main (args : List String) : IO UInt32 := do
   let passed := allViolations.isEmpty
   let reportObj := Json.mkObj [
     ("tool", Json.str "lean_proof_audit"),
-    ("version", Json.str "0.1.0"),
+    ("version", Json.str "0.2.0"),
     ("status", Json.str (if passed then "PASS" else "FAIL")),
     ("modules_requested", Json.arr (cli.modules.map Json.str)),
     ("root_prefixes", Json.arr (prefixes.map fun p => Json.str p.toString)),
@@ -141,7 +156,9 @@ def main (args : List String) : IO UInt32 := do
     ("universe_constants", Json.num l1.universeConstants),
     ("target_modules", Json.arr (l1.targetModules.map Json.str)),
     ("target_constants", Json.num l1.targetConstants),
+    ("target_definitions", Json.num targetDefinitions),
     ("target_theorems", Json.num targetTheorems),
+    ("definition_ballooning", ballooningJson),
     ("violation_count", Json.num allViolations.size),
     ("violations", Json.arr (allViolations.map Violation.toJson)),
     ("unfolded_predicates", Json.arr unfoldedPreds),
@@ -151,7 +168,7 @@ def main (args : List String) : IO UInt32 := do
   if let some jp := cli.jsonOut then
     IO.FS.writeFile jp reportObj.pretty
 
-  IO.println s!"lean_proof_audit v0.1.0: status={if passed then "PASS" else "FAIL"} target_modules={l1.targetModules.size} target_theorems={targetTheorems} violations={allViolations.size}"
+  IO.println s!"lean_proof_audit v0.2.0: status={if passed then "PASS" else "FAIL"} target_modules={l1.targetModules.size} target_theorems={targetTheorems} violations={allViolations.size}"
   for v in allViolations do
     IO.eprintln s!"  [{v.code}] {v.decl} ({v.module}): {v.message}"
   return if passed then 0 else 1

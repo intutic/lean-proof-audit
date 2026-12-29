@@ -8,3 +8,8 @@ import AuditFixtures.Cheat06ExternFFI
 import AuditFixtures.Cheat07HelperTransitive
 import AuditFixtures.Cheat08VacuousTheorem
 import AuditFixtures.Cheat09HollowPredicate
+import AuditFixtures.Cheat10PartialOrEval
+import AuditFixtures.Cheat11JunkValueDef
+import AuditFixtures.Cheat12Solution
+import AuditFixtures.Cheat12Challenge
+import AuditFixtures.Cheat13MissingDefWitness

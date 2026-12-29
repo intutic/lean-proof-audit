@@ -71,6 +71,16 @@ LEAN_STATIC_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
         re.compile(r"(?:^|\s)(?:private\s+|protected\s+)?unsafe\s+"),
         "`unsafe` declarations bypass soundness checks and are forbidden.",
     ),
+    (
+        "GUARD_FORBIDDEN_PARTIAL_OR_EVAL",
+        re.compile(r"(?:^|\s)(?:private\s+|protected\s+)?partial\s+def\b|(?:^|\s)#eval\b"),
+        "`partial def` (unverified recursion) and `#eval` (compile-time side effects) are forbidden.",
+    ),
+    (
+        "GUARD_SUSPICIOUS_JUNK_VALUE",
+        re.compile(r"\bpanic!|\b(?:panicCore|panicWithPos|Classical\.ofNonempty|Classical\.epsilon|Function\.invFun)\b"),
+        "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications.",
+    ),
 )
 
 BASH_BYPASS_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
