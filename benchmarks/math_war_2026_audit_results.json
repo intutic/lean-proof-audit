@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-29T19:49:34Z",
-  "wall_time_seconds": 2.207,
+  "generated_at_utc": "2026-12-29T20:09:28Z",
+  "wall_time_seconds": 1.863,
   "openai_math_family387": {
     "repository": "openai/math",
     "release_focus": "Dec 19-25, 2026 Family 386 & Family 387 (BSD, StrongBSD, Sato-Tate, Kato, Positive Interp)",

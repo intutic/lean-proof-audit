@@ -29,7 +29,7 @@ import re
 import subprocess
 import sys
 import time
-import urllib.request
+import urllib.parse
 from typing import Any
 
 BENCH_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -61,10 +61,20 @@ OPENAI_FAMILY_386_387_CHALLENGES: tuple[str, ...] = (
 
 
 def _fetch_text(url: str, timeout: int = 25) -> str | None:
-    req = urllib.request.Request(url, headers={"User-Agent": "lean_proof_audit/0.2.0"})
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.hostname != "raw.githubusercontent.com":
+        return None
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.read().decode("utf-8", "replace")
+        proc = subprocess.run(
+            ["curl", "-sSfL", "--proto", "=https", "--max-time", str(timeout), url],
+            capture_output=True,
+            text=True,
+            timeout=timeout + 5,
+            check=False,
+        )
+        if proc.returncode != 0:
+            return None
+        return proc.stdout
     except Exception:
         return None
 
