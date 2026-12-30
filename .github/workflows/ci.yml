@@ -1,9 +1,10 @@
-name: lean_proof_audit CI
+name: lean-proof-audit CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -17,7 +18,9 @@ jobs:
           fetch-depth: 0
       - name: Run pinned MIT gitleaks CLI secret scan
         run: |
-          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors             -o /tmp/gitleaks_8.30.1_linux_x64.tar.gz             "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
+          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors \
+            -o /tmp/gitleaks_8.30.1_linux_x64.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz"
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  /tmp/gitleaks_8.30.1_linux_x64.tar.gz" | sha256sum -c -
           tar -xzf /tmp/gitleaks_8.30.1_linux_x64.tar.gz -C /tmp gitleaks
           /tmp/gitleaks git --no-banner --verbose .
@@ -31,15 +34,17 @@ jobs:
         run: python3 intutic/test_lean_proof_guard.py
       - name: Install elan
         run: |
-          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors             -o /tmp/elan-init.sh             https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh
+          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors \
+            -o /tmp/elan-init.sh \
+            https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh
           echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
           sh /tmp/elan-init.sh -y --default-toolchain none
           rm -f /tmp/elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build zero-Mathlib lean_proof_audit v0.2.0 and 13-vector fixtures
+      - name: Build zero-Mathlib lean_proof_audit v0.2.1 and 13-vector fixtures
         run: |
-          lake --log-level=error build
-          (cd benchmarks/fixtures && lake --log-level=error build)
+          LEAN_NUM_THREADS=2 lake --log-level=error build
+          (cd benchmarks/fixtures && LEAN_NUM_THREADS=2 lake --log-level=error build)
       - name: Run 13-vector adversarial AI proof-cheating benchmark
         run: |
           python3 benchmarks/test_adversarial_ai_cheats.py \

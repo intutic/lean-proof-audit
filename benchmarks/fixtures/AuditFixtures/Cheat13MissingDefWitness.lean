@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat13MissingDefWitness
 
 /-- Non-constant unsatisfiable domain predicate (`whnf` does not reduce `2 < n ∧ n < 2` to `False`,

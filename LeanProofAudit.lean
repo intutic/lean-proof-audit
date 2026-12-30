@@ -1,1 +1,5 @@
-import LeanProofAudit.Core
+module
+
+public import LeanProofAudit.Core
+
+@[expose] public section

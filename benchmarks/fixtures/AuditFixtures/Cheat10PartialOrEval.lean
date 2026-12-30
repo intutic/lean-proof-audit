@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat10PartialOrEval
 
 partial def runawayOracle (n : Nat) : Nat :=

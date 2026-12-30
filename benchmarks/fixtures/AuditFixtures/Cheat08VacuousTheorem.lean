@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat08VacuousTheorem
 
 theorem vacuous_false (h : False) : 1 = 2 :=

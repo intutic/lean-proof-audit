@@ -1,7 +1,12 @@
-import Lean
+module
+
+public import Lean
+
+
+@[expose] public section
 
 /-!
-# `LeanProofAudit.Core` (v0.2.0) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
+# `LeanProofAudit.Core` (v0.2.1) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
 
 Zero-Mathlib, pure `import Lean` library backing the standalone `lean_proof_audit` CLI
 and CI/CD gate. Inspects any compiled Lean 4 module(s) via a three-layer audit:

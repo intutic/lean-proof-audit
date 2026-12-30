@@ -1,4 +1,9 @@
-import AuditFixtures.HelperSmuggle
+module
+
+public import AuditFixtures.HelperSmuggle
+
+
+@[expose] public section
 
 namespace AuditFixtures.Cheat07HelperTransitive
 

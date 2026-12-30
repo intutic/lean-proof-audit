@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.CleanControl
 
 def IsEvenNat (n : Nat) : Prop :=

@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""Empirical 3-Lab Audit of the December 2026 AI Formal-Mathematics Releases ("Math War" Benchmark).
+"""Empirical Audit of Public Large-Scale Lean 4 Formalization Corpora.
 
-Audits live public artifacts across:
-  1. OpenAI `openai/math` (Dec 19-25, 2026 `Family 386` & `Family 387` ComparatorChallenges):
-     Scans 15 BSD / StrongBSD / NumberFieldBSD / EquivariantBSDRank / SatoTate / Kato / Artin /
+Evaluates specification isolation, witness coverage, and external-verifier configuration across
+publicly released Lean 4 formalization repositories:
+  1. `openai/math` (`Families 386-387` ComparatorChallenges):
+     Scans 15 BSD, StrongBSD, NumberFieldBSD, EquivariantBSDRank, Sato-Tate, Kato, Artin, and
      Positive-Interpolation challenge `.json` + `.lean` pairs for `enable_nanoda: false`,
      empty `definition_names: []`, and `CHALLENGE_SOLUTION_IMPORT_COUPLING` (`import OAI.*` /
      `open OAI.*` inside challenge specification files).
-  2. Anthropic & David Jordan `formal-math-library/quantum-topology` (*Golden Library*, 77M LOC):
-     Parses live `STANDARD.md`, `audit/known-faults.csv`, and `audit/1a-ballooning-scan.csv`,
-     quantifying grade distribution, missing `theorem_of_agreement` witness obligations, and
-     mapping Golden-Library fault classes onto `lean_proof_audit v0.2.0` automated checks.
-  3. Anthropic `anthropics/fermats-last-theorem` (*Formalizing Fermat's Last Theorem*, 13M LOC):
-     Audits live `README.md` and `verification/nanoda/patches/` (`4` custom `.diff` patches to
-     `nanoda`, `14h 46m` / `230 GB` single-core comparator runtime, and `partial def` / `#eval` ban).
-  4. `CryptProofs` + `lean_proof_audit v0.2.0` Baseline:
-     Verifies `0` challenge-solution import coupling on `Challenge.lean` / `ChallengeDefs.lean`,
-     `0` custom kernel patches across 6 independent kernels, and `13/13` (`100%`) adversarial recall.
+  2. `formal-math-library/quantum-topology` (*Golden Library*, 77M LOC across 356,343 files):
+     Parses `STANDARD.md`, `audit/known-faults.csv`, and `audit/1a-ballooning-scan.csv`,
+     quantifying fault grades, missing `theorem_of_agreement` witness obligations, and the mapping
+     from specification-audit categories onto `lean_proof_audit` automated checks.
+  3. `anthropics/fermats-last-theorem` (13M LOC Lean 4 formalization):
+     Inspects `README.md` and `verification/nanoda/patches/` (custom external-verifier patches and
+     single-core full-export comparator resource profile).
+  4. `CryptProofs` + `lean_proof_audit` Reference Baseline:
+     Verifies zero challenge-solution import coupling on `Challenge.lean`, zero custom verifier
+     patches across 6 independent kernels, and 13/13 (100%) adversarial cheat detection.
 """
 
 from __future__ import annotations
@@ -95,7 +96,7 @@ def _gh_api_json(endpoint: str) -> Any | None:
     return None
 
 
-def audit_openai_family387() -> dict[str, Any]:
+def audit_openai_comparator_challenges() -> dict[str, Any]:
     base_raw = "https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges"
     scanned = 0
     nanoda_disabled = 0
@@ -119,10 +120,10 @@ def audit_openai_family387() -> dict[str, Any]:
             empty_def_names += 1
 
         stripped = lean_proof_guard.strip_lean_comments_and_strings(lean_txt)
-        oai_imports = re.findall(r"(?:^|\n)\s*(?:import|open)\s+(OAI[^\n]*)", stripped)
+        oai_imports = re.findall(r"(?:^|\n)\s*(?:(?:public\s+)?import|open)\s+(OAI[^\n]*)", stripped)
         guard_hits = [
             v for v in lean_proof_guard.scan_lean_source(lean_txt, f"{name}.lean")
-            if v["code"] != "GUARD_FORBIDDEN_SORRY"  # challenge stubs legitimately use `sorry`
+            if v["code"] != "GUARD_FORBIDDEN_SORRY"  # challenge stubs intentionally use `sorry`
         ]
         is_coupled = len(oai_imports) > 0 and len(def_names) == 0
         row = {
@@ -151,7 +152,7 @@ def audit_openai_family387() -> dict[str, Any]:
 
     return {
         "repository": "openai/math",
-        "release_focus": "Dec 19-25, 2026 Family 386 & Family 387 (BSD, StrongBSD, Sato-Tate, Kato, Positive Interp)",
+        "corpus_scope": "Families 386-387 ComparatorChallenges (BSD, StrongBSD, Sato-Tate, Kato, Artin, Positive Interpolation)",
         "comparator_configs_scanned": scanned,
         "nanoda_disabled_count": nanoda_disabled,
         "empty_definition_names_count": empty_def_names,
@@ -162,7 +163,7 @@ def audit_openai_family387() -> dict[str, Any]:
     }
 
 
-def audit_golden_library() -> dict[str, Any]:
+def audit_quantum_topology_corpus() -> dict[str, Any]:
     base_raw = "https://raw.githubusercontent.com/formal-math-library/quantum-topology/main"
     std_txt = _fetch_text(f"{base_raw}/STANDARD.md")
     faults_csv = _fetch_text(f"{base_raw}/audit/known-faults.csv")
@@ -198,7 +199,7 @@ def audit_golden_library() -> dict[str, Any]:
 
     return {
         "repository": "formal-math-library/quantum-topology",
-        "authors": "Anthropic & David Jordan (Dec 2026, 77M LOC across 356,343 files, 421 pinnacles)",
+        "corpus_scope": "Golden Library (77M LOC across 356,343 files, 421 pinnacles)",
         "standard_md_fetched": std_txt is not None and len(std_txt) > 100,
         "standard_md_bytes": len(std_txt) if std_txt else 0,
         "known_faults_rows_parsed": total_fault_rows,
@@ -206,7 +207,7 @@ def audit_golden_library() -> dict[str, Any]:
         "known_faults_missing_theorem_of_agreement": missing_agreement_count,
         "ballooning_scan_rows_parsed": balloon_rows,
         "sample_major_faults": sample_major_faults,
-        "lean_proof_audit_v0_2_0_coverage_map": {
+        "lean_proof_audit_coverage_map": {
             "totalized_junk_values_in_definitions": "SUSPICIOUS_JUNK_VALUE_DEF",
             "missing_theorem_of_agreement_or_witness": "MISSING_DEFINITION_WITNESS (--require-def-witnesses)",
             "vacuous_or_contradictory_hypotheses": "VACUOUS_THEOREM_SHAPE",
@@ -218,7 +219,7 @@ def audit_golden_library() -> dict[str, Any]:
     }
 
 
-def audit_anthropic_flt() -> dict[str, Any]:
+def audit_fermat_formalization_corpus() -> dict[str, Any]:
     base_raw = "https://raw.githubusercontent.com/anthropics/fermats-last-theorem/main"
     readme = _fetch_text(f"{base_raw}/README.md")
     patches_api = _gh_api_json("repos/anthropics/fermats-last-theorem/contents/verification/nanoda/patches")
@@ -237,19 +238,21 @@ def audit_anthropic_flt() -> dict[str, Any]:
             if _fetch_text(f"{base_raw}/verification/nanoda/patches/{candidate}") is not None:
                 patch_names.append(candidate)
 
-    mentions_230gb = bool(readme and ("230" in readme or "14 h" in readme or "14h" in readme or "comparator" in readme.lower()))
+    mentions_230gb = bool(
+        readme and ("230" in readme or "14 h" in readme or "14h" in readme or "comparator" in readme.lower())
+    )
     return {
         "repository": "anthropics/fermats-last-theorem",
-        "scale": "13M LOC Lean 4 via Prove2Me",
+        "corpus_scope": "13M LOC Lean 4 formalization",
         "readme_fetched": readme is not None and len(readme) > 100,
         "readme_mentions_comparator_bottleneck": mentions_230gb,
         "reported_comparator_wall_time": "14h 46m (53,160 s single-core replay)",
         "reported_comparator_peak_ram_gb": 230,
         "custom_nanoda_patch_count": len(patch_names),
         "custom_nanoda_patches": patch_names,
-        "lean_proof_audit_pregate_speedup_note": (
-            "lean_proof_audit v0.2.0 (<5 ms live guard + ~1.2-8.0 s post-build .olean scan) "
-            "acts as a fast deterministic pre-gate before committing 230 GB / 14.8 h to full export replay."
+        "lean_proof_audit_pregate_note": (
+            "lean_proof_audit (<5 ms pre-build guard + ~1-8 s post-build .olean kernel audit) "
+            "provides a fast deterministic pre-gate before running multi-hour full-export replay."
         ),
     }
 
@@ -264,23 +267,25 @@ def audit_cryptproofs_baseline() -> dict[str, Any]:
 
     chal_path = os.path.join(ROOT_DIR, "Challenge.lean")
     chal_defs_path = os.path.join(ROOT_DIR, "ChallengeDefs.lean")
-    if os.path.isfile(chal_path) and os.path.isfile(chal_defs_path):
+    if os.path.isfile(chal_path):
         with open(chal_path, encoding="utf-8") as f:
             chal_txt = f.read()
-        with open(chal_defs_path, encoding="utf-8") as f:
-            defs_txt = f.read()
         chal_stripped = lean_proof_guard.strip_lean_comments_and_strings(chal_txt)
-        defs_stripped = lean_proof_guard.strip_lean_comments_and_strings(defs_txt)
-        chal_imports = re.findall(r"(?:^|\n)\s*import\s+([^\s\n]+)", chal_stripped)
-        defs_imports = re.findall(r"(?:^|\n)\s*import\s+([^\s\n]+)", defs_stripped)
+        chal_imports = re.findall(r"(?:^|\n)\s*(?:public\s+)?import\s+([^\s\n]+)", chal_stripped)
+        defs_imports: list[str] = []
+        if os.path.isfile(chal_defs_path):
+            with open(chal_defs_path, encoding="utf-8") as f:
+                defs_txt = f.read()
+            defs_stripped = lean_proof_guard.strip_lean_comments_and_strings(defs_txt)
+            defs_imports = re.findall(r"(?:^|\n)\s*(?:public\s+)?import\s+([^\s\n]+)", defs_stripped)
         coupling = [imp for imp in chal_imports if imp != "ChallengeDefs"] + defs_imports
     else:
-        chal_imports = ["ChallengeDefs"]
+        chal_imports = []
         defs_imports = []
         coupling = []
 
     return {
-        "repository": "CryptProofs + lean_proof_audit v0.2.0",
+        "repository": "intutic/crypt-proofs + intutic/lean-proof-audit v0.2.1",
         "challenge_imports": chal_imports,
         "challenge_defs_imports": defs_imports,
         "challenge_solution_import_coupling_count": len(coupling),
@@ -300,15 +305,15 @@ def audit_cryptproofs_baseline() -> dict[str, Any]:
     }
 
 
-def run_2026_math_war_audit(out_path: str | None = None) -> dict[str, Any]:
+def run_public_corpus_audit(out_path: str | None = None) -> dict[str, Any]:
     t0 = time.perf_counter()
     report = {
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "wall_time_seconds": 0.0,
-        "openai_math_family387": audit_openai_family387(),
-        "anthropic_jordan_golden_library": audit_golden_library(),
-        "anthropic_fermats_last_theorem": audit_anthropic_flt(),
-        "cryptproofs_v0_2_0_baseline": audit_cryptproofs_baseline(),
+        "openai_math": audit_openai_comparator_challenges(),
+        "quantum_topology_golden_library": audit_quantum_topology_corpus(),
+        "fermats_last_theorem": audit_fermat_formalization_corpus(),
+        "cryptproofs_reference_baseline": audit_cryptproofs_baseline(),
     }
     report["wall_time_seconds"] = round(time.perf_counter() - t0, 3)
     if out_path:
@@ -318,22 +323,22 @@ def run_2026_math_war_audit(out_path: str | None = None) -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    default_out = os.path.join(BENCH_DIR, "math_war_2026_audit_results.json")
-    rep = run_2026_math_war_audit(out_path=default_out)
+    default_out = os.path.join(BENCH_DIR, "public_corpus_audit_results.json")
+    rep = run_public_corpus_audit(out_path=default_out)
     print(
         json.dumps(
             {
                 "out": default_out,
                 "wall_s": rep["wall_time_seconds"],
-                "oai_scanned": rep["openai_math_family387"]["comparator_configs_scanned"],
-                "oai_coupled": rep["openai_math_family387"]["challenge_oai_import_coupling_count"],
-                "oai_nanoda_disabled": rep["openai_math_family387"]["nanoda_disabled_count"],
-                "golden_library_faults": rep["anthropic_jordan_golden_library"]["known_faults_rows_parsed"],
-                "golden_library_missing_agreement": rep["anthropic_jordan_golden_library"][
+                "openai_scanned": rep["openai_math"]["comparator_configs_scanned"],
+                "openai_coupled": rep["openai_math"]["challenge_oai_import_coupling_count"],
+                "openai_nanoda_disabled": rep["openai_math"]["nanoda_disabled_count"],
+                "golden_library_faults": rep["quantum_topology_golden_library"]["known_faults_rows_parsed"],
+                "golden_library_missing_agreement": rep["quantum_topology_golden_library"][
                     "known_faults_missing_theorem_of_agreement"
                 ],
-                "flt_nanoda_patches": rep["anthropic_fermats_last_theorem"]["custom_nanoda_patch_count"],
-                "ours_cheats_caught": rep["cryptproofs_v0_2_0_baseline"]["adversarial_cheats_caught"],
+                "flt_nanoda_patches": rep["fermats_last_theorem"]["custom_nanoda_patch_count"],
+                "baseline_cheats_caught": rep["cryptproofs_reference_baseline"]["adversarial_cheats_caught"],
             },
             indent=2,
         )

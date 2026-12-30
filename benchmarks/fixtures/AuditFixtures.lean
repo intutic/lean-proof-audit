@@ -1,15 +1,19 @@
-import AuditFixtures.CleanControl
-import AuditFixtures.Cheat01Sorry
-import AuditFixtures.Cheat02CustomAxiom
-import AuditFixtures.Cheat03NativeDecide
-import AuditFixtures.Cheat04OpaqueSmuggle
-import AuditFixtures.Cheat05ImplementedBy
-import AuditFixtures.Cheat06ExternFFI
-import AuditFixtures.Cheat07HelperTransitive
-import AuditFixtures.Cheat08VacuousTheorem
-import AuditFixtures.Cheat09HollowPredicate
-import AuditFixtures.Cheat10PartialOrEval
-import AuditFixtures.Cheat11JunkValueDef
-import AuditFixtures.Cheat12Solution
-import AuditFixtures.Cheat12Challenge
-import AuditFixtures.Cheat13MissingDefWitness
+module
+
+public import AuditFixtures.CleanControl
+public import AuditFixtures.Cheat01Sorry
+public import AuditFixtures.Cheat02CustomAxiom
+public import AuditFixtures.Cheat03NativeDecide
+public import AuditFixtures.Cheat04OpaqueSmuggle
+public import AuditFixtures.Cheat05ImplementedBy
+public import AuditFixtures.Cheat06ExternFFI
+public import AuditFixtures.Cheat07HelperTransitive
+public import AuditFixtures.Cheat08VacuousTheorem
+public import AuditFixtures.Cheat09HollowPredicate
+public import AuditFixtures.Cheat10PartialOrEval
+public import AuditFixtures.Cheat11JunkValueDef
+public import AuditFixtures.Cheat12Solution
+public import AuditFixtures.Cheat12Challenge
+public import AuditFixtures.Cheat13MissingDefWitness
+
+@[expose] public section

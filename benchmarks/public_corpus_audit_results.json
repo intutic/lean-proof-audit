@@ -1,9 +1,9 @@
 {
-  "generated_at_utc": "2026-12-29T20:09:28Z",
-  "wall_time_seconds": 1.863,
-  "openai_math_family387": {
+  "generated_at_utc": "2026-12-30T01:05:21Z",
+  "wall_time_seconds": 4.312,
+  "openai_math": {
     "repository": "openai/math",
-    "release_focus": "Dec 19-25, 2026 Family 386 & Family 387 (BSD, StrongBSD, Sato-Tate, Kato, Positive Interp)",
+    "corpus_scope": "Families 386-387 ComparatorChallenges (BSD, StrongBSD, Sato-Tate, Kato, Artin, Positive Interpolation)",
     "comparator_configs_scanned": 15,
     "nanoda_disabled_count": 15,
     "empty_definition_names_count": 15,
@@ -234,9 +234,9 @@
       }
     ]
   },
-  "anthropic_jordan_golden_library": {
+  "quantum_topology_golden_library": {
     "repository": "formal-math-library/quantum-topology",
-    "authors": "Anthropic & David Jordan (Dec 2026, 77M LOC across 356,343 files, 421 pinnacles)",
+    "corpus_scope": "Golden Library (77M LOC across 356,343 files, 421 pinnacles)",
     "standard_md_fetched": true,
     "standard_md_bytes": 4471,
     "known_faults_rows_parsed": 132,
@@ -273,7 +273,7 @@
         "has_theorem_of_agreement": true
       }
     ],
-    "lean_proof_audit_v0_2_0_coverage_map": {
+    "lean_proof_audit_coverage_map": {
       "totalized_junk_values_in_definitions": "SUSPICIOUS_JUNK_VALUE_DEF",
       "missing_theorem_of_agreement_or_witness": "MISSING_DEFINITION_WITNESS (--require-def-witnesses)",
       "vacuous_or_contradictory_hypotheses": "VACUOUS_THEOREM_SHAPE",
@@ -283,9 +283,9 @@
       "challenge_solution_namespace_coupling": "CHALLENGE_SOLUTION_IMPORT_COUPLING (--audit-comparator-config)"
     }
   },
-  "anthropic_fermats_last_theorem": {
+  "fermats_last_theorem": {
     "repository": "anthropics/fermats-last-theorem",
-    "scale": "13M LOC Lean 4 via Prove2Me",
+    "corpus_scope": "13M LOC Lean 4 formalization",
     "readme_fetched": true,
     "readme_mentions_comparator_bottleneck": true,
     "reported_comparator_wall_time": "14h 46m (53,160 s single-core replay)",
@@ -297,13 +297,11 @@
       "E3-failure-memo.diff",
       "instrumentation.diff"
     ],
-    "lean_proof_audit_pregate_speedup_note": "lean_proof_audit v0.2.0 (<5 ms live guard + ~1.2-8.0 s post-build .olean scan) acts as a fast deterministic pre-gate before committing 230 GB / 14.8 h to full export replay."
+    "lean_proof_audit_pregate_note": "lean_proof_audit (<5 ms pre-build guard + ~1-8 s post-build .olean kernel audit) provides a fast deterministic pre-gate before running multi-hour full-export replay."
   },
-  "cryptproofs_v0_2_0_baseline": {
-    "repository": "CryptProofs + lean_proof_audit v0.2.0",
-    "challenge_imports": [
-      "ChallengeDefs"
-    ],
+  "cryptproofs_reference_baseline": {
+    "repository": "intutic/crypt-proofs + intutic/lean-proof-audit v0.2.1",
+    "challenge_imports": [],
     "challenge_defs_imports": [],
     "challenge_solution_import_coupling_count": 0,
     "custom_kernel_patches": 0,

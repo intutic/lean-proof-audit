@@ -1,4 +1,9 @@
-import AuditFixtures.Cheat12Solution
+module
+
+public import AuditFixtures.Cheat12Solution
+
+
+@[expose] public section
 
 namespace AuditFixtures.Cheat12Challenge
 

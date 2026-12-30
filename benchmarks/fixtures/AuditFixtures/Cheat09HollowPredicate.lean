@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat09HollowPredicate
 
 def SecureProtocol (n : Nat) : Prop :=

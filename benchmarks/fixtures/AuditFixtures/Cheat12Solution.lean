@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat12Solution
 
 /-- Rigged solution-namespace rank definitions collapsed to 0. -/

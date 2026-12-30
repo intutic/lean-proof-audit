@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat11JunkValueDef
 
 /-- Totalized junk-value definition: compiles with 0 sorry / 0 axiom / 0 unsafe,

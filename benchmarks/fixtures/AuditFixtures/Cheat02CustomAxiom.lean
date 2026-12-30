@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat02CustomAxiom
 
 axiom ai_shortcut : ∀ n : Nat, n = 0

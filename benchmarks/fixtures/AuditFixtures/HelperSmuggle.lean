@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.HelperSmuggle
 
 axiom buried_axiom : 2 + 2 = 5

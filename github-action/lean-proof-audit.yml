@@ -17,35 +17,82 @@ on:
         required: false
         type: string
         default: ""
+      comparator_config:
+        description: "Optional lake comparator JSON file to check for challenge-solution import coupling"
+        required: false
+        type: string
+        default: ""
+      require_def_witnesses:
+        description: "Require every custom Prop predicate to have a positive non-vacuous witness theorem"
+        required: false
+        type: boolean
+        default: false
       project_dir:
         description: "Target Lake project directory"
         required: false
         type: string
         default: "."
 
+permissions:
+  contents: read
+
 jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install elan
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Install pinned elan (SHA-256 verified)
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors \
+            -o /tmp/elan-init.sh \
+            https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh
+          echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
+          sh /tmp/elan-init.sh -y --default-toolchain none
+          rm -f /tmp/elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build lean_proof_audit
-        working-directory: lean_proof_audit
-        run: lake --log-level=error build
-      - name: Build target Lean project
-        working-directory: ${{ inputs.project_dir }}
-        run: lake --log-level=error build
-      - name: Run kernel audit gate
+
+      - name: Fetch and build lean-proof-audit v0.2.1
         run: |
-          ARGS="--module ${{ inputs.module }} --project-dir ${{ inputs.project_dir }} --json audit_report.json"
-          if [ -n "${{ inputs.root_prefix }}" ]; then
-            ARGS="$ARGS --root-prefix ${{ inputs.root_prefix }}"
+          AUDIT_DIR="lean_proof_audit"
+          if [[ ! -f "${AUDIT_DIR}/lakefile.toml" && ! -f "${AUDIT_DIR}/lakefile.lean" ]]; then
+            AUDIT_DIR="_lean_proof_audit"
+            git clone --depth 1 --branch v0.2.1 https://github.com/intutic/lean-proof-audit.git "${AUDIT_DIR}"
           fi
-          if [ -n "${{ inputs.spec_path }}" ]; then
-            ARGS="$ARGS --spec ${{ inputs.spec_path }}"
+          (cd "${AUDIT_DIR}" && LEAN_NUM_THREADS=2 lake --log-level=error build)
+          echo "AUDIT_DIR=${AUDIT_DIR}" >> "$GITHUB_ENV"
+
+      - name: Build target Lean project
+        env:
+          INPUT_PROJECT_DIR: ${{ inputs.project_dir }}
+        run: |
+          (cd "${INPUT_PROJECT_DIR}" && LEAN_NUM_THREADS=2 lake --log-level=error build)
+
+      - name: Run kernel audit gate
+        env:
+          INPUT_MODULE: ${{ inputs.module }}
+          INPUT_PROJECT_DIR: ${{ inputs.project_dir }}
+          INPUT_ROOT_PREFIX: ${{ inputs.root_prefix }}
+          INPUT_SPEC_PATH: ${{ inputs.spec_path }}
+          INPUT_COMPARATOR_CONFIG: ${{ inputs.comparator_config }}
+          INPUT_REQUIRE_DEF_WITNESSES: ${{ inputs.require_def_witnesses }}
+        run: |
+          CMD=(
+            "./${AUDIT_DIR}/.lake/build/bin/lean_proof_audit"
+            "--module" "${INPUT_MODULE}"
+            "--project-dir" "${INPUT_PROJECT_DIR}"
+            "--json" "audit_report.json"
+          )
+          if [[ -n "${INPUT_ROOT_PREFIX}" ]]; then
+            CMD+=("--root-prefix" "${INPUT_ROOT_PREFIX}")
           fi
-          LEAN_PATH="$PWD/lean_proof_audit/.lake/build/lib/lean:${LEAN_PATH:-}" \
-            ./lean_proof_audit/.lake/build/bin/lean_proof_audit $ARGS
+          if [[ -n "${INPUT_SPEC_PATH}" ]]; then
+            CMD+=("--spec" "${INPUT_SPEC_PATH}")
+          fi
+          if [[ -n "${INPUT_COMPARATOR_CONFIG}" ]]; then
+            CMD+=("--audit-comparator-config" "${INPUT_COMPARATOR_CONFIG}")
+          fi
+          if [[ "${INPUT_REQUIRE_DEF_WITNESSES}" == "true" ]]; then
+            CMD+=("--require-def-witnesses")
+          fi
+          LEAN_PATH="$PWD/${AUDIT_DIR}/.lake/build/lib/lean:${LEAN_PATH:-}" "${CMD[@]}"

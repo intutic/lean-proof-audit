@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat06ExternFFI
 
 @[extern "c_bypass_fn"]

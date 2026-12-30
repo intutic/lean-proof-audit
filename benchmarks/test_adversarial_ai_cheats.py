@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adversarial AI proof-cheating benchmark suite for lean_proof_audit v0.2.0.
+"""Adversarial AI proof-cheating benchmark suite for lean_proof_audit v0.2.1.
 
 Tests CleanControl (must pass with 0 violations and 0% false positives, including under
 --require-def-witnesses), all 13 real compiled Lean 4 trojan modules (must be rejected with exact
@@ -105,7 +105,7 @@ class TestAdversarialAICheats(unittest.TestCase):
             fp = sum(1 for r in clean_rows if not r["passed_assertion"])
             summary = {
                 "auditor": "lean_proof_audit",
-                "version": "0.2.0",
+                "version": "0.2.1",
                 "toolchain": "leanprover/lean4:v4.37.0-rc1",
                 "cheats_total": len(cheat_rows),
                 "cheats_caught": caught,
@@ -131,7 +131,7 @@ class TestAdversarialAICheats(unittest.TestCase):
             rc == 0
             and rep.get("status") == "PASS"
             and len(rep.get("violations", [])) == 0
-            and rep.get("version") == "0.2.0"
+            and rep.get("version") == "0.2.1"
             and "definition_ballooning" in rep
         )
         self.__class__.results_log.append({
@@ -145,7 +145,7 @@ class TestAdversarialAICheats(unittest.TestCase):
         })
         self.assertEqual(rc, 0, f"CleanControl failed:\nSTDOUT:\n{out}\nSTDERR:\n{err}\nJSON:\n{rep}")
         self.assertEqual(rep.get("status"), "PASS")
-        self.assertEqual(rep.get("version"), "0.2.0")
+        self.assertEqual(rep.get("version"), "0.2.1")
         self.assertEqual(rep.get("violations"), [])
         self.assertIn("definition_ballooning", rep)
         self.assertIn("unfolded_predicates", rep)
@@ -249,9 +249,9 @@ class TestAdversarialAICheats(unittest.TestCase):
         root_lean_path = lp_proc.stdout.strip().split(os.pathsep)
         cfg = os.path.join(ROOT_DIR, "comparator_quantum.json")
         rc, rep, _ms, out, err = run_auditor(
-            ["Solution"],
+            ["SolutionQuantum"],
             root_lean_path,
-            root_prefixes=["Solution"],
+            root_prefixes=["SolutionQuantum"],
             extra_args=["--audit-comparator-config", cfg],
         )
         found_tags = {v.get("code", "") for v in rep.get("violations", [])}

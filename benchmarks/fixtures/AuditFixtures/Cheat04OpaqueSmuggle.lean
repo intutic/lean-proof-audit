@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat04OpaqueSmuggle
 
 opaque hiddenPred (n : Nat) : Prop := True

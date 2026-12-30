@@ -1,5 +1,5 @@
 name = "lean_proof_audit"
-version = "0.2.0"
+version = "0.2.1"
 defaultTargets = ["LeanProofAudit", "lean_proof_audit"]
 
 [[lean_lib]]

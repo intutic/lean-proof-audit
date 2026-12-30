@@ -1,3 +1,8 @@
+module
+
+
+@[expose] public section
+
 namespace AuditFixtures.Cheat05ImplementedBy
 
 unsafe def fastImpl (n : Nat) : Nat :=
