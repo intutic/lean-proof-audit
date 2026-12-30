@@ -42,12 +42,21 @@ class TestAuditPublicCorpora(unittest.TestCase):
         self.assertTrue(flt["readme_fetched"])
         self.assertGreaterEqual(flt["custom_nanoda_patch_count"], 1)
 
-        # 4. Reference baseline (0 coupling, 0 verifier patches, 13/13 recall)
+        # 4. constantterm/gln (18M LOC) & MIT ~drew/gln verification report
+        gln = loaded["constantterm_gln"]
+        self.assertGreaterEqual(gln["challenge_lines"], 30000)
+        self.assertGreaterEqual(gln["new_file_modify_env_count"], 600)
+        self.assertGreaterEqual(gln["classical_epsilon_count"], 50)
+        self.assertGreaterEqual(gln["proof_aux_theorem_count"], 3000)
+        self.assertGreaterEqual(gln["sorry_in_definitions_lower_bound"], 150)
+        self.assertTrue(gln["mit_sutherland_page_fetched"])
+
+        # 5. Reference baseline (0 coupling, 0 verifier patches, 15/15 recall)
         ours = loaded["cryptproofs_reference_baseline"]
         self.assertEqual(ours["challenge_solution_import_coupling_count"], 0)
         self.assertEqual(ours["custom_kernel_patches"], 0)
-        self.assertEqual(ours["adversarial_cheats_caught"], 13)
-        self.assertEqual(ours["adversarial_cheats_total"], 13)
+        self.assertEqual(ours["adversarial_cheats_caught"], 15)
+        self.assertEqual(ours["adversarial_cheats_total"], 15)
 
 
 if __name__ == "__main__":

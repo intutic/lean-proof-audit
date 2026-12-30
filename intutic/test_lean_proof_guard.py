@@ -164,6 +164,41 @@ theorem ok_add (n : Nat) : n + 0 = n := Nat.add_zero n
         ]:
             self.assertIn(key, fm, f"Missing Intutic SOP key {key} in frontmatter")
 
+    def test_07_challenge_metaprogramming_and_sorry_in_def_blocked(self) -> None:
+        # 1. Challenge.lean containing custom `elab` / `open private` / `modifyEnv`
+        chal_meta = (
+            "open private Match.matcherExt from Lean.Meta.Match.Match\n"
+            "elab \"new_file\" m:(ppSpace ident)? : command => do\n"
+            "  modifyEnv fun env => env\n"
+            "theorem claim (n : Nat) : n = n := by\n"
+            "  sorry\n"
+        )
+        v_meta = lean_proof_guard.scan_lean_source(chal_meta, "Challenge.lean")
+        codes_meta = {v["code"] for v in v_meta}
+        self.assertIn("GUARD_CHALLENGE_METAPROGRAMMING", codes_meta)
+
+        # 2. Challenge.lean embedding `sorry` inside a `def` body (vs top-level `theorem` stub)
+        chal_def_sorry = (
+            "def badDef (n : Nat) : { k : Nat // k > n } :=\n"
+            "  ⟨0, by sorry⟩\n\n"
+            "theorem claim (n : Nat) : (badDef n).val ≥ 0 := by\n"
+            "  sorry\n"
+        )
+        v_def = lean_proof_guard.scan_lean_source(chal_def_sorry, "Challenge.lean")
+        codes_def = {v["code"] for v in v_def}
+        self.assertIn("GUARD_CHALLENGE_SORRY_IN_DEF", codes_def)
+
+        # 3. Clean Challenge.lean (pure defs + `sorry` ONLY in theorem proof stub) passes challenge-specific checks
+        chal_clean = (
+            "def purePred (n : Nat) : Prop := n + 0 = n\n\n"
+            "theorem claim (n : Nat) : purePred n := by\n"
+            "  sorry\n"
+        )
+        v_clean = lean_proof_guard.scan_lean_source(chal_clean, "Challenge.lean")
+        codes_clean = {v["code"] for v in v_clean}
+        self.assertNotIn("GUARD_CHALLENGE_METAPROGRAMMING", codes_clean)
+        self.assertNotIn("GUARD_CHALLENGE_SORRY_IN_DEF", codes_clean)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

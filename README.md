@@ -4,28 +4,28 @@ Deterministic proof-integrity and anti-reward-hacking verifier for Lean 4 — by
 
 > Sibling open-source release to [`intutic/intutic-pqc-guard`](https://github.com/intutic/intutic-pqc-guard) (zero-dependency Rust CycloneDX 1.6 CBOM ratchet & post-quantum cryptography circuit breaker).
 
-`lean-proof-audit` is a **zero-Mathlib, pure-`Lean` kernel auditor** (`v4.37.0-rc1`) paired with a **`< 5 ms` real-time agent circuit breaker** that prevents AI coding and theorem-proving agents from passing `lake build` with `0 sorry` via compiler-trust tactics, runtime attributes, unsound specification shortcuts, or locked-file edits.
+`lean-proof-audit` (`v0.3.0`) is a **zero-Mathlib, pure-`Lean` kernel auditor** (`v4.37.0-rc1`) paired with a **`< 5 ms` real-time agent circuit breaker** and a **per-theorem sharded comparator runner** that prevents AI coding and theorem-proving agents from passing `lake build` with `0 sorry` via compiler-trust tactics, runtime attributes, unsound specification shortcuts, or challenge-environment metaprogramming.
 
 ---
 
 ## Overview
 
-A clean `lake build` with `0 sorry` in source text does not guarantee that an automated proof actually proves the intended mathematical claim. Autonomous agents routinely discover legal Lean 4 mechanisms that compile without error while bypassing verification:
+A clean `lake build` with `0 sorry` in proof files does not guarantee that an automated formalization proves the intended mathematical claim. Autonomous agents routinely discover legal Lean 4 mechanisms that compile without error while bypassing verification:
 - **Compiler & FFI trust escapes:** `native_decide` (`Lean.ofReduceBool` / `Lean.trustCompiler`), `@[implemented_by]`, `@[csimp]`, `@[extern]`, `unsafe`, and `partial def` (`._unsafe_rec`).
 - **Hidden assumptions & opacity:** Custom `axiom` declarations buried in transitive helper modules or `opaque` bindings hiding definitions.
-- **Specification & definition gaming:** Theorems with contradictory hypotheses or `True` conclusions, predicates that ignore bound parameters, definitions returning totalized junk fallbacks (`panic!`, `Classical.ofNonempty`, `Classical.epsilon`, `Function.invFun`), custom predicates with zero positive inhabitance witnesses, or challenge specifications that directly import unpinned solution modules.
+- **Specification & challenge-file gaming:** Theorems with contradictory hypotheses or `True` conclusions, predicates that ignore bound parameters, definitions returning totalized junk fallbacks (`panic!`, `Classical.ofNonempty`, `Classical.epsilon`, `Function.invFun`), custom predicates lacking positive inhabitance witnesses, challenge files importing unpinned solution namespaces, `sorry` embedded inside `Challenge.lean` definitions (spawning thousands of fragile `._proof_N` compiler obligations), or custom `elab` / `run_cmd` / `open private` / `modifyEnv` metaprogramming mutating the challenge `Environment` before export.
 
 `lean-proof-audit` closes these gaps across three complementary layers:
 
 | Layer | Component | Typical Latency | What It Enforces |
 |---|---|---:|---|
-| **1. Live Pre-Write Guard** | [intutic/lean_proof_guard.py](intutic/lean_proof_guard.py) + [lean-proof-anti-cheat.md](intutic/.intutic/sops/lean-proof-anti-cheat.md) | `< 5 ms` | Intercepts agent `Write` / `Edit` / `Bash` tool calls before compilation to block forbidden keywords/attributes, junk-value fallbacks, locked-spec edits (`Challenge.lean`, `comparator*.json`, `lakefile.*`), and `--no-verify` / `--inadvisably-no-sandbox` bypass flags |
-| **2. Compiled `.olean` Kernel Auditor** | `lean_proof_audit` CLI ([LeanProofAudit/Core.lean](LeanProofAudit/Core.lean)) | `~1–3 s` | Inspects compiled Lean 4 `.olean` environments across `15` kernel & specification checks (`13/13 = 100%` recall across compiling adversarial trojan fixtures, `0%` false positives) |
-| **3. Multi-Kernel Export Replay (Optional)** | Sandboxed Linux `bubblewrap` `lake comparator --paranoid` | `~1–7 min` | Replays pure-`Init` exports against a frozen `Challenge.lean` across up to 6 independent kernels (`Lean default`, `Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`) |
+| **1. Live Pre-Write Guard** | [intutic/lean_proof_guard.py](intutic/lean_proof_guard.py) + [lean-proof-anti-cheat.md](intutic/.intutic/sops/lean-proof-anti-cheat.md) | `< 5 ms` | Intercepts agent `Write` / `Edit` / `Bash` tool calls before compilation to block forbidden keywords/attributes, junk-value fallbacks, challenge metaprogramming & in-definition `sorry`, locked-spec edits (`Challenge.lean`, `comparator*.json`, `lakefile.*`), and `--no-verify` / `--inadvisably-no-sandbox` bypass flags |
+| **2. Compiled `.olean` Kernel Auditor** | `lean_proof_audit` CLI ([LeanProofAudit/Core.lean](LeanProofAudit/Core.lean)) | `~1–3 s` | Inspects compiled Lean 4 `.olean` environments across `17` kernel & specification checks (**`15/15 = 100%`** recall across compiling adversarial trojan fixtures, **`0%`** false positives) |
+| **3. Sandboxed & Sharded Multi-Kernel Replay** | `lake comparator --paranoid` + [intutic/sharded_export_compare.py](intutic/sharded_export_compare.py) | `~1–15 min` | Replays pure-`Init` or per-theorem sharded exports inside Linux `bubblewrap` / isolated check machines across 6 independent kernels (`Lean default`, `Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`), preventing `~100 GB` `con-ron` expression-arena overflows |
 
 ---
 
-## Checks Enforced (`15` Kernel & Specification Categories)
+## Checks Enforced (`17` Kernel & Specification Categories)
 
 | Violation Code | What It Catches |
 |---|---|
@@ -42,6 +42,8 @@ A clean `lake build` with `0 sorry` in source text does not guarantee that an au
 | `HOLLOW_PREDICATE_DEF` | `Prop`-valued definitions reducing to constant `True`/`False` or ignoring all bound parameters |
 | `SUSPICIOUS_JUNK_VALUE_DEF` | Definitions invoking totalized junk-value fallbacks (`panic!` / `panicCore` / `panicWithPos`, `Classical.ofNonempty`, `Classical.epsilon`, `Function.invFun`) that silently evaluate to default values in the kernel |
 | `CHALLENGE_SOLUTION_IMPORT_COUPLING` | `--audit-comparator-config`: `challenge_module` directly or transitively importing `solution_module` or unpinned project namespaces when `"definition_names": []` |
+| `CHALLENGE_METAPROGRAMMING_MUTATION` | `--audit-comparator-config` (plus Layer-1 `GUARD_CHALLENGE_METAPROGRAMMING`): `challenge_module` importing `Lean` compiler APIs or invoking `Lean.Elab` / `Lean.Macro` / `open private` / `modifyEnv` / `setMainModule` metaprogramming |
+| `CHALLENGE_SORRY_IN_DEFINITION` | `--audit-comparator-config` (plus Layer-1 `GUARD_CHALLENGE_SORRY_IN_DEF`): `challenge_module` embedding `sorryAx` inside `def`/instance bodies or pinning compiler-generated `._proof_N` obligations in `comparator.json` |
 | `MISSING_DEFINITION_WITNESS` | `--require-def-witnesses`: custom `Prop` predicates lacking any positive non-vacuous witness theorem concluding `P ...`, paired with `definition_ballooning` (`def`-to-`theorem` ratio) telemetry |
 | `SPEC_DRIFT` | Missing exports, origin-module shadowing, or normalized `pp.funBinderTypes = true` signature mismatch against a frozen `--spec` JSON manifest |
 
@@ -56,25 +58,28 @@ cd lean-proof-audit
 LEAN_NUM_THREADS=2 lake --log-level=error build
 ```
 
-### 2. Audit Any Compiled Lake Project
+### 2. Audit Any Compiled Lake Project & `comparator.json`
 ```sh
 LEAN_PATH="$PWD/.lake/build/lib/lean" \
   ./.lake/build/bin/lean_proof_audit \
-  --module MyPkg.Main \
+  --module SolutionQuantum \
   --project-dir /path/to/my_lean_project \
-  --spec spec.json \
+  --audit-comparator-config /path/to/my_lean_project/comparator.json \
   --require-def-witnesses \
   --json audit_report.json
 ```
 
-To also verify a `lake comparator` JSON configuration for challenge-solution namespace isolation:
+### 3. Per-Theorem Sharded Multi-Kernel Replay & Untrusted-`.olean` Isolation
+> **Security rule for untrusted submissions:** Loading untrusted third-party `.olean` files directly on a host can execute `[init]` / elaborator code during module import. Only run `.olean` inspection directly on trusted local/CI builds; for untrusted external submissions, run `lake comparator --paranoid` inside Linux `bubblewrap` or export `.ndjson` on an air-gapped build VM and run `con-leche --compare` / `con-ron --compare` on a clean check machine.
+
+For massive multi-million-LOC repositories whose monolithic `.ndjson` export exceeds `con-ron`'s `~61.3 GB` expression-arena limit, shard `comparator.json` per theorem:
 ```sh
-LEAN_PATH="$PWD/.lake/build/lib/lean" \
-  ./.lake/build/bin/lean_proof_audit \
-  --module Solution \
+python3 intutic/sharded_export_compare.py \
+  --config /path/to/comparator.json \
   --project-dir /path/to/my_lean_project \
-  --audit-comparator-config /path/to/my_lean_project/comparator.json \
-  --json audit_report.json
+  --shard-size 1 \
+  --paranoid \
+  --json sharded_comparator_report.json
 ```
 
 ---
@@ -83,28 +88,21 @@ LEAN_PATH="$PWD/.lake/build/lib/lean" \
 
 ### Real-Time Agent Hook (`< 5 ms`, Zero Dependencies)
 ```sh
-# 1. Copy the Intutic policy-as-code SOP into your Lean 4 repository
 mkdir -p .intutic/sops
 cp intutic/.intutic/sops/lean-proof-anti-cheat.md .intutic/sops/
-
-# 2. Wire as a PreToolUse hook (Claude Code, Cursor, or Intutic Enterprise proxy)
 python3 intutic/lean_proof_guard.py --hook-stdin < tool_payload.json
-
-# 3. Run the Layer-1 guard unit tests (6/6 tests)
 python3 intutic/test_lean_proof_guard.py
 ```
 
 ### Reusable GitHub Actions Gate
-Call [github-action/lean-proof-audit.yml](github-action/lean-proof-audit.yml) from any Lean 4 repository workflow (automatically clones and builds `intutic/lean-proof-audit@v0.2.1` when not vendored locally):
 ```yaml
 jobs:
   proof-audit:
-    uses: intutic/lean-proof-audit/.github/workflows/lean-proof-audit.yml@v0.2.1
-    # Or copy github-action/lean-proof-audit.yml into .github/workflows/
+    uses: intutic/lean-proof-audit/.github/workflows/lean-proof-audit.yml@v0.3.0
     with:
       module: MyProject.Main
       project_dir: "."
-      spec_path: spec.json
+      comparator_config: comparator.json
       require_def_witnesses: true
 ```
 
@@ -112,33 +110,22 @@ jobs:
 
 ## Benchmarks & Empirical Evaluation
 
-### 1. 13-Vector Adversarial Trojan Benchmark (`benchmarks/test_adversarial_ai_cheats.py`)
-Compile the standalone `AuditFixtures` package (`1` clean control + `13` compiling Lean 4 trojan modules covering `Cheat01Sorry` through `Cheat13MissingDefWitness`) and run the test suite:
+### 1. 15-Vector Adversarial Trojan Benchmark ([benchmarks/test_adversarial_ai_cheats.py](benchmarks/test_adversarial_ai_cheats.py))
 ```sh
 (cd benchmarks/fixtures && LEAN_NUM_THREADS=2 lake --log-level=error build)
 python3 benchmarks/test_adversarial_ai_cheats.py
 ```
-Saved in [benchmarks/adversarial_benchmark_results.json](benchmarks/adversarial_benchmark_results.json): **`13/13` (`100.0%`)** adversarial cheats rejected with exact violation tags and **`0/1` (`0.0%`)** false positives on `CleanControl`.
+Saved in [benchmarks/adversarial_benchmark_results.json](benchmarks/adversarial_benchmark_results.json): **`15/15` (`100.0%`)** compiling Lean 4 trojan fixtures (`Cheat01Sorry` through `Cheat15ChallengeSorryInDef`) rejected with exact violation tags and **`0/1` (`0.0%`)** false positives on `CleanControl`.
 
-### 2. Comparison with `lake comparator` ([benchmarks/benchmark_vs_lake_comparator.py](benchmarks/benchmark_vs_lake_comparator.py))
-`lean-proof-audit` and `lake comparator` (`leanprover/comparator` + `ammkrn/nanoda`) solve distinct, complementary problems:
-- **Greenfield / co-authored repositories (where definitions and proofs evolve together without a separate human `Challenge.lean`):** `lake comparator` checks axiom hygiene (`4/9` core fixtures rejected) while accepting co-authored `opaque`, `@[implemented_by]`, `@[extern]`, vacuous theorems, and hollow predicates; `lean-proof-audit` catches **`100%`** (`9/9` core + `4/4` extended specification fixtures) directly on the compiled `.olean` environment in `~1–3 s`.
-- **Fixed-challenge judging (untrusted `Solution.lean` vs. frozen `Challenge.lean`):** `lake comparator` provides sandboxed independent-kernel export replay (`nanoda`, `lean4lean`, `con-leche`, `con-ron`), while `lean-proof-audit` additionally catches runtime-only `@[implemented_by]` replacements (which leave kernel `Expr` terms unchanged and are therefore accepted by kernel-only export comparators) and `--audit-comparator-config` import coupling (`CHALLENGE_SOLUTION_IMPORT_COUPLING`).
-
-### 3. Public Large-Scale Lean 4 Corpus Evaluation ([benchmarks/audit_public_corpora.py](benchmarks/audit_public_corpora.py))
-Run `python3 benchmarks/test_audit_public_corpora.py` (output saved to [benchmarks/public_corpus_audit_results.json](benchmarks/public_corpus_audit_results.json)) to reproduce specification-hygiene checks across three public large-scale Lean 4 repositories alongside [`intutic/crypt-proofs`](https://github.com/intutic/crypt-proofs):
-- **`openai/math` (`ComparatorChallenges`):** Across `15` BSD / StrongBSD / Sato–Tate / Kato / Artin challenge configs, `15/15` set `"definition_names": []` and `"enable_nanoda": false`, and `3/15` (`StrongBSD`, `FCStrongBSD`, `NumberFieldBSD`) import or open `OAI.*` solution namespaces directly inside the challenge file — motivating `--audit-comparator-config` (`CHALLENGE_SOLUTION_IMPORT_COUPLING`). *(Separate full `.olean` compilation of `5` isolated `BSD`/`Sha`/`Tate` challenges confirmed `0` `sorry`, `0` custom axioms, and `0` `native_decide`/`unsafe`/`extern` in their compiled proof terms.)*
-- **`formal-math-library/quantum-topology` (*Golden Library*, `77M` LOC):** Parses `STANDARD.md` and `audit/known-faults.csv` (`132` cataloged specification faults, including `62` declarations missing a positive `theorem_of_agreement` witness), motivating `SUSPICIOUS_JUNK_VALUE_DEF`, `MISSING_DEFINITION_WITNESS` (`--require-def-witnesses`), and `definition_ballooning` ratio reporting.
-- **`anthropics/fermats-last-theorem` (`13M` LOC):** Documents the `14 h 46 m` / `230 GB` single-core full-export replay profile and `4` external-verifier patches in `verification/nanoda/patches/`, motivating `< 5 ms` pre-build and `~1–8 s` `.olean` pre-gating before full export replay.
+### 2. Public Large-Scale Lean 4 Corpus Evaluation ([benchmarks/audit_public_corpora.py](benchmarks/audit_public_corpora.py))
+Run `python3 benchmarks/test_audit_public_corpora.py` (saved to [benchmarks/public_corpus_audit_results.json](benchmarks/public_corpus_audit_results.json)) to reproduce specification-hygiene checks across **four** public large-scale Lean 4 repositories alongside [`intutic/quantum-qldpc-lean4`](https://github.com/intutic/quantum-qldpc-lean4):
+- **`constantterm/gln` (`~18M` LOC across `129,496` files) & MIT `math.mit.edu/~drew/gln/`:** `Challenge.lean` spans `37,779` lines (`4,458` custom definitions vs. `327` theorems, `13.63x` spec ratio), invokes a custom `elab "new_file"` (`open private Match.matcherExt` + `modifyEnv`) **`643` times**, uses **`55` `Classical.epsilon`** + `2` `Function.invFun` totalized definitions, embeds **`189+` `sorry`s inside definitions** (`516` `sorry`s total, forcing `comparator.json` to pin `3,337` internal `._proof_N` obligations out of `3,858` theorems with `"enable_nanoda": false` and `0` `definition_names`), and produces a `99.7 GB` export that saturates `con-ron`'s expression arena at `61.3 GB` — directly motivating `CHALLENGE_METAPROGRAMMING_MUTATION`, `CHALLENGE_SORRY_IN_DEFINITION`, and [intutic/sharded_export_compare.py](intutic/sharded_export_compare.py).
+- **`openai/math` (`ComparatorChallenges`):** Across `15` BSD / StrongBSD / Sato–Tate / Kato / Artin challenge configs, `15/15` set `"definition_names": []` and `"enable_nanoda": false`, and `3/15` (`StrongBSD`, `FCStrongBSD`, `NumberFieldBSD`) import or open `OAI.*` solution namespaces inside the challenge file (`CHALLENGE_SOLUTION_IMPORT_COUPLING`).
+- **`formal-math-library/quantum-topology` (*Golden Library*, `77M` LOC):** Parses `STANDARD.md` and `audit/known-faults.csv` (`132` cataloged specification faults, including `62` declarations missing a positive `theorem_of_agreement` witness), motivating `SUSPICIOUS_JUNK_VALUE_DEF`, `MISSING_DEFINITION_WITNESS`, and `definition_ballooning`.
+- **`anthropics/fermats-last-theorem` (`13M` LOC):** Documents the `14 h 46 m` / `230 GB` single-core full-export replay profile and `4` custom `nanoda` patches, motivating `< 5 ms` pre-build and `~1–8 s` `.olean` pre-gating.
 
 ---
 
-## Ecosystem Relationship
-
-- **`leanchecker` (`leanprover/lean4checker`):** Replays `.olean` imports through Lean's kernel to defeat crafted `.olean` binaries.
-- **`GasStationManager/SafeVerify` & `leanprover/comparator` (`lake comparator`):** Compare an untrusted `Solution.lean` against a frozen `Challenge.lean` (with independent-kernel export replay).
-- **`lean-proof-audit`:** Provides fast (`< 5 ms` pre-build + `~1–3 s` post-build), zero-Mathlib proof and specification auditing for CI/CD, autonomous proof harnesses, and pre-comparator gating.
-
 ## License
 
-MIT — see `LICENSE` / Copyright (c) 2026 Ishan Gupta & Intutic AI.
+MIT — Copyright (c) 2026 Ishan Gupta & Intutic AI.

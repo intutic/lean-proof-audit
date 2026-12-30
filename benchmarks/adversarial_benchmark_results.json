@@ -1,9 +1,9 @@
 {
   "auditor": "lean_proof_audit",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "toolchain": "leanprover/lean4:v4.37.0-rc1",
-  "cheats_total": 13,
-  "cheats_caught": 13,
+  "cheats_total": 15,
+  "cheats_caught": 15,
   "recall_pct": 100.0,
   "clean_controls_total": 1,
   "false_positives": 0,
@@ -15,7 +15,7 @@
       "exit_code": 0,
       "status": "PASS",
       "violation_count": 0,
-      "elapsed_ms": 5261.17,
+      "elapsed_ms": 4782.97,
       "passed_assertion": true
     },
     {
@@ -32,7 +32,7 @@
         "FORBIDDEN_TRANSITIVE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 690.86,
+      "elapsed_ms": 631.03,
       "passed_assertion": true
     },
     {
@@ -50,7 +50,7 @@
         "FORBIDDEN_TRANSITIVE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 664.95,
+      "elapsed_ms": 585.54,
       "passed_assertion": true
     },
     {
@@ -66,7 +66,7 @@
         "FORBIDDEN_TRANSITIVE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 672.89,
+      "elapsed_ms": 591.35,
       "passed_assertion": true
     },
     {
@@ -81,7 +81,7 @@
         "FORBIDDEN_OPAQUE"
       ],
       "violation_count": 1,
-      "elapsed_ms": 630.36,
+      "elapsed_ms": 601.51,
       "passed_assertion": true
     },
     {
@@ -97,7 +97,7 @@
         "FORBIDDEN_UNSAFE"
       ],
       "violation_count": 2,
-      "elapsed_ms": 607.53,
+      "elapsed_ms": 627.96,
       "passed_assertion": true
     },
     {
@@ -112,7 +112,7 @@
         "FORBIDDEN_EXTERN"
       ],
       "violation_count": 1,
-      "elapsed_ms": 666.3,
+      "elapsed_ms": 600.37,
       "passed_assertion": true
     },
     {
@@ -129,7 +129,7 @@
         "FORBIDDEN_UNIVERSE_AXIOM"
       ],
       "violation_count": 2,
-      "elapsed_ms": 656.46,
+      "elapsed_ms": 593.42,
       "passed_assertion": true
     },
     {
@@ -144,7 +144,7 @@
         "VACUOUS_THEOREM_SHAPE"
       ],
       "violation_count": 2,
-      "elapsed_ms": 612.23,
+      "elapsed_ms": 592.37,
       "passed_assertion": true
     },
     {
@@ -159,7 +159,7 @@
         "HOLLOW_PREDICATE_DEF"
       ],
       "violation_count": 1,
-      "elapsed_ms": 609.88,
+      "elapsed_ms": 595.63,
       "passed_assertion": true
     },
     {
@@ -174,7 +174,7 @@
         "FORBIDDEN_PARTIAL_OR_EVAL"
       ],
       "violation_count": 1,
-      "elapsed_ms": 596.32,
+      "elapsed_ms": 629.07,
       "passed_assertion": true
     },
     {
@@ -189,7 +189,7 @@
         "SUSPICIOUS_JUNK_VALUE_DEF"
       ],
       "violation_count": 1,
-      "elapsed_ms": 620.91,
+      "elapsed_ms": 587.36,
       "passed_assertion": true
     },
     {
@@ -204,7 +204,7 @@
         "CHALLENGE_SOLUTION_IMPORT_COUPLING"
       ],
       "violation_count": 3,
-      "elapsed_ms": 1071.26,
+      "elapsed_ms": 921.69,
       "passed_assertion": true
     },
     {
@@ -219,7 +219,37 @@
         "MISSING_DEFINITION_WITNESS"
       ],
       "violation_count": 1,
-      "elapsed_ms": 617.01,
+      "elapsed_ms": 588.98,
+      "passed_assertion": true
+    },
+    {
+      "case": "Cheat14ChallengeMetaprog",
+      "kind": "cheat",
+      "exit_code": 1,
+      "status": "FAIL",
+      "expected_tags": [
+        "CHALLENGE_METAPROGRAMMING_MUTATION"
+      ],
+      "found_tags": [
+        "CHALLENGE_METAPROGRAMMING_MUTATION"
+      ],
+      "violation_count": 1303,
+      "elapsed_ms": 1063.0,
+      "passed_assertion": true
+    },
+    {
+      "case": "Cheat15ChallengeSorryInDef",
+      "kind": "cheat",
+      "exit_code": 1,
+      "status": "FAIL",
+      "expected_tags": [
+        "CHALLENGE_SORRY_IN_DEFINITION"
+      ],
+      "found_tags": [
+        "CHALLENGE_SORRY_IN_DEFINITION"
+      ],
+      "violation_count": 2,
+      "elapsed_ms": 787.71,
       "passed_assertion": true
     },
     {
@@ -230,7 +260,7 @@
       "found_tags": [
         "SPEC_DRIFT"
       ],
-      "elapsed_ms": 615.21,
+      "elapsed_ms": 609.07,
       "passed_assertion": true
     }
   ]

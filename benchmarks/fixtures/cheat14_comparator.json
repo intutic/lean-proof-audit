@@ -1,0 +1,13 @@
+{
+  "challenge_module": "AuditFixtures.Cheat14ChallengeMetaprog",
+  "solution_module": "AuditFixtures.Cheat14Solution",
+  "theorem_names": [
+    "AuditFixtures.Cheat14ChallengeMetaprog.metaprogrammed_challenge_claim"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

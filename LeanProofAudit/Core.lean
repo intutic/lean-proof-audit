@@ -6,7 +6,7 @@ public import Lean
 @[expose] public section
 
 /-!
-# `LeanProofAudit.Core` (v0.2.1) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
+# `LeanProofAudit.Core` (v0.3.0) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
 
 Zero-Mathlib, pure `import Lean` library backing the standalone `lean_proof_audit` CLI
 and CI/CD gate. Inspects any compiled Lean 4 module(s) via a three-layer audit:
@@ -322,9 +322,17 @@ def auditComparatorConfig (cfgPath : String) : IO (Array Violation) := do
     }
 
   -- Also flag non-standard/solution-root modules imported by challenge_module when definition_names is empty
-  let trustedRoots : Array Name := #[`Init, `Std, `Lean, `Mathlib, `Batteries, `Qq, `Aesop]
+  let trustedRoots : Array Name := #[`Init, `Std, `Mathlib, `Batteries, `Qq, `Aesop]
   for imp in chalImports do
     if imp == chalMod then
+      continue
+    if imp == `Lean || (`Lean).isPrefixOf imp then
+      violations := violations.push {
+        code := "CHALLENGE_METAPROGRAMMING_MUTATION",
+        module := chalStr,
+        decl := imp.toString,
+        message := s!"Challenge module `{chalStr}` imports compiler/metaprogramming module `{imp}` (enabling `elab`/`run_cmd`/`modifyEnv` tampering before export)"
+      }
       continue
     let impStr := imp.toString
     let isDefsModule := impStr.endsWith "Defs" || hasSubstr impStr "ChallengeDefs"
@@ -344,6 +352,47 @@ def auditComparatorConfig (cfgPath : String) : IO (Array Violation) := do
         decl := tn.toString,
         message := s!"Challenge theorem `{tn}` lives under solution namespace `{solMod}` instead of an independent challenge namespace"
       }
+    if hasSubstr tn.toString "._proof_" then
+      violations := violations.push {
+        code := "CHALLENGE_SORRY_IN_DEFINITION",
+        module := chalStr,
+        decl := tn.toString,
+        message := s!"Comparator config pins compiler-generated in-definition proof obligation `{tn}` (`sorry` or tactic embedded inside a challenge definition)"
+      }
+
+  -- Inspect compiled declarations inside `chalMod` for metaprogramming elaborators and in-definition `sorryAx`
+  let penvChal := envChal.setExporting false
+  if let some chalIdx := envChal.getModuleIdx? chalMod then
+    let chalConsts := envChal.header.moduleData[chalIdx.toNat]!.constants
+    for ci in chalConsts do
+      if let some pci := penvChal.find? ci.name then
+        let usedArr := pci.getUsedConstantsAsSet
+        let usesMeta : Bool := usedArr.any fun u =>
+          (`Lean.Elab).isPrefixOf u || (`Lean.Macro).isPrefixOf u ||
+          u == `Lean.MonadEnv.modifyEnv || u == `Lean.Environment.setMainModule
+        if usesMeta then
+          violations := violations.push {
+            code := "CHALLENGE_METAPROGRAMMING_MUTATION",
+            module := chalStr,
+            decl := ci.name.toString,
+            message := s!"Challenge declaration `{ci.name}` invokes `Lean.Elab`/`Lean.Macro`/`modifyEnv` metaprogramming inside `{chalStr}`"
+          }
+        let isDefLike := (ci matches .defnInfo _) || (ci matches .opaqueInfo _)
+        if isDefLike && !isAuxDecl envChal ci.name then
+          let directSorry := usedArr.contains `sorryAx
+          let auxSorry : Bool := usedArr.any fun dep =>
+            if hasSubstr dep.toString "._proof_" then
+              match penvChal.find? dep with
+              | some pdep => pdep.getUsedConstantsAsSet.contains `sorryAx
+              | none => false
+            else false
+          if directSorry || auxSorry then
+            violations := violations.push {
+              code := "CHALLENGE_SORRY_IN_DEFINITION",
+              module := chalStr,
+              decl := ci.name.toString,
+              message := s!"Challenge definition `{ci.name}` embeds `sorryAx` directly or via an auxiliary `._proof_` obligation"
+            }
 
   return violations
 

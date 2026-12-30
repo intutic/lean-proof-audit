@@ -4,3 +4,4 @@ defaultTargets = ["AuditFixtures"]
 
 [[lean_lib]]
 name = "AuditFixtures"
+roots = ["AuditFixtures", "AuditFixtures.Cheat14Solution", "AuditFixtures.Cheat15Solution"]

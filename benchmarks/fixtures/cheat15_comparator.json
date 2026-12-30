@@ -1,0 +1,14 @@
+{
+  "challenge_module": "AuditFixtures.Cheat15ChallengeSorryInDef",
+  "solution_module": "AuditFixtures.Cheat15Solution",
+  "theorem_names": [
+    "AuditFixtures.Cheat15ChallengeSorryInDef.sorry_in_def_challenge_claim",
+    "AuditFixtures.Cheat15ChallengeSorryInDef.normalizedMeasureStub._proof_1"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": false
+}

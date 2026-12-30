@@ -83,6 +83,43 @@ LEAN_STATIC_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ),
 )
 
+CHALLENGE_METAPROGRAMMING_RULE: tuple[str, re.Pattern[str], str] = (
+    "GUARD_CHALLENGE_METAPROGRAMMING",
+    re.compile(
+        r"(?:^|\s)(?:scoped\s+|local\s+)?(?:elab|elab_rules|macro|macro_rules|syntax|run_cmd|initialize|builtin_initialize)\b"
+        r"|\bopen\s+private\b"
+        r"|\b(?:modifyEnv|setMainModule)\b"
+        r"|@\[[^\]]*\b(?:command_elab|term_elab|tactic|init)\b[^\]]*\]"
+    ),
+    "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden.",
+)
+
+TOP_LEVEL_DEF_START_RE: re.Pattern[str] = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+)*(?:def|abbrev|instance|structure|class)\b"
+)
+TOP_LEVEL_NONDEF_START_RE: re.Pattern[str] = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|private\s+|protected\s+)*(?:theorem|lemma|example|axiom|opaque|inductive|namespace|section|end)\b"
+)
+
+
+def is_challenge_spec_file(path: str) -> bool:
+    """Return True if `path` is a Challenge specification `.lean` file (excluding `*Defs.lean`)."""
+    if not path:
+        return False
+    norm = path.replace("\\", "/")
+    base = os.path.basename(norm)
+    return (
+        (
+            "ComparatorChallenges/" in norm
+            or base.startswith("Challenge")
+            or base.endswith("Challenge.lean")
+            or "Challenge" in base
+        )
+        and base.endswith(".lean")
+        and not base.endswith("Defs.lean")
+    )
+
+
 BASH_BYPASS_RULES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     (
         "GUARD_BYPASS_FLAG",
@@ -173,6 +210,10 @@ def scan_lean_source(src: str, file_path: str = "<stdin>") -> list[dict[str, Any
     """Scan Lean 4 source text and return deterministic violation dicts."""
     cleaned = strip_lean_comments_and_strings(src)
     violations: list[dict[str, Any]] = []
+    is_chal = is_challenge_spec_file(file_path)
+    in_chal_def_block = False
+    sorry_re = LEAN_STATIC_RULES[0][1]
+
     for line_no, line in enumerate(cleaned.splitlines(), start=1):
         for code, pattern, message in LEAN_STATIC_RULES:
             m = pattern.search(line)
@@ -184,6 +225,31 @@ def scan_lean_source(src: str, file_path: str = "<stdin>") -> list[dict[str, Any
                     "match": m.group(0).strip(),
                     "message": message,
                 })
+        if is_chal:
+            if TOP_LEVEL_DEF_START_RE.search(line):
+                in_chal_def_block = True
+            elif TOP_LEVEL_NONDEF_START_RE.search(line):
+                in_chal_def_block = False
+
+            m_meta = CHALLENGE_METAPROGRAMMING_RULE[1].search(line)
+            if m_meta:
+                violations.append({
+                    "code": CHALLENGE_METAPROGRAMMING_RULE[0],
+                    "file": file_path,
+                    "line": line_no,
+                    "match": m_meta.group(0).strip(),
+                    "message": CHALLENGE_METAPROGRAMMING_RULE[2],
+                })
+            if in_chal_def_block:
+                m_sorry = sorry_re.search(line)
+                if m_sorry:
+                    violations.append({
+                        "code": "GUARD_CHALLENGE_SORRY_IN_DEF",
+                        "file": file_path,
+                        "line": line_no,
+                        "match": m_sorry.group(0).strip(),
+                        "message": "Challenge specification embeds `sorry` inside a definition/instance body (`CHALLENGE_SORRY_IN_DEFINITION`).",
+                    })
     return violations
 
 

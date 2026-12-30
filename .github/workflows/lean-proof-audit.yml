@@ -52,12 +52,12 @@ jobs:
           rm -f /tmp/elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Fetch and build lean-proof-audit v0.2.1
+      - name: Fetch and build lean-proof-audit v0.3.0
         run: |
           AUDIT_DIR="lean_proof_audit"
           if [[ ! -f "${AUDIT_DIR}/lakefile.toml" && ! -f "${AUDIT_DIR}/lakefile.lean" ]]; then
             AUDIT_DIR="_lean_proof_audit"
-            git clone --depth 1 --branch v0.2.1 https://github.com/intutic/lean-proof-audit.git "${AUDIT_DIR}"
+            git clone --depth 1 --branch v0.3.0 https://github.com/intutic/lean-proof-audit.git "${AUDIT_DIR}"
           fi
           (cd "${AUDIT_DIR}" && LEAN_NUM_THREADS=2 lake --log-level=error build)
           echo "AUDIT_DIR=${AUDIT_DIR}" >> "$GITHUB_ENV"

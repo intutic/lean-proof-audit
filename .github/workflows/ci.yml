@@ -30,8 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Run <5 ms Intutic live guard unit tests
-        run: python3 intutic/test_lean_proof_guard.py
+      - name: Run <5 ms Intutic live guard & sharded export comparator unit tests
+        run: |
+          python3 intutic/test_lean_proof_guard.py
+          python3 intutic/test_sharded_export_compare.py
       - name: Install elan
         run: |
           curl -sSfL --retry 5 --retry-delay 2 --retry-all-errors \
@@ -41,11 +43,11 @@ jobs:
           sh /tmp/elan-init.sh -y --default-toolchain none
           rm -f /tmp/elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build zero-Mathlib lean_proof_audit v0.2.1 and 13-vector fixtures
+      - name: Build zero-Mathlib lean_proof_audit v0.3.0 and 15-vector fixtures
         run: |
           LEAN_NUM_THREADS=2 lake --log-level=error build
           (cd benchmarks/fixtures && LEAN_NUM_THREADS=2 lake --log-level=error build)
-      - name: Run 13-vector adversarial AI proof-cheating benchmark
+      - name: Run 15-vector adversarial AI proof-cheating benchmark
         run: |
           python3 benchmarks/test_adversarial_ai_cheats.py \
             TestAdversarialAICheats.test_01_clean_control_passes \

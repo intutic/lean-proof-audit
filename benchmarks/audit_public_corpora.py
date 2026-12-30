@@ -61,9 +61,12 @@ OPENAI_FAMILY_386_387_CHALLENGES: tuple[str, ...] = (
 )
 
 
-def _fetch_text(url: str, timeout: int = 25) -> str | None:
+def _fetch_text(url: str, timeout: int = 30) -> str | None:
     parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or parsed.hostname != "raw.githubusercontent.com":
+    if parsed.scheme != "https" or parsed.hostname not in {
+        "raw.githubusercontent.com",
+        "math.mit.edu",
+    }:
         return None
     try:
         proc = subprocess.run(
@@ -257,6 +260,62 @@ def audit_fermat_formalization_corpus() -> dict[str, Any]:
     }
 
 
+def audit_constantterm_gln_corpus() -> dict[str, Any]:
+    base_raw = "https://raw.githubusercontent.com/constantterm/gln/main"
+    chal_txt = _fetch_text(f"{base_raw}/Challenge.lean")
+    comp_txt = _fetch_text(f"{base_raw}/comparator.json")
+    tc_txt = _fetch_text(f"{base_raw}/lean-toolchain")
+    mit_html = _fetch_text("https://math.mit.edu/~drew/gln/")
+
+    chal_lines = len(chal_txt.splitlines()) if chal_txt else 0
+    stripped = lean_proof_guard.strip_lean_comments_and_strings(chal_txt) if chal_txt else ""
+    new_file_count = len(re.findall(r"(?m)^\s*new_file\b", stripped))
+    epsilon_count = len(re.findall(r"\bClassical\.epsilon\b", stripped))
+    invfun_count = len(re.findall(r"\bFunction\.(?:invFun|surjInv)\b", stripped))
+    sorry_total = len(re.findall(r"\bsorry\b", stripped))
+    def_count = len(
+        re.findall(r"(?m)^\s*(?:noncomputable\s+)?(?:def|abbrev|structure|class)\s+", stripped)
+    )
+    thm_count = len(re.findall(r"(?m)^\s*theorem\s+", stripped))
+
+    comp = json.loads(comp_txt) if comp_txt else {}
+    thm_names = comp.get("theorem_names", []) if isinstance(comp, dict) else []
+    proof_aux_count = sum(1 for x in thm_names if "._proof_" in str(x))
+    def_names = comp.get("definition_names", []) if isinstance(comp, dict) else []
+
+    mit_ok = mit_html is not None and "Results-solution.ndjson.zst" in mit_html
+    mentions_con_ron_arena = bool(mit_html and "expr constructor at capacity" in mit_html)
+
+    return {
+        "repository": "constantterm/gln",
+        "external_verification_page": "https://math.mit.edu/~drew/gln/ (Andrew V. Sutherland, MIT)",
+        "toolchain": tc_txt.strip() if tc_txt else "leanprover/lean4:v4.34.1",
+        "corpus_scope": "129,496 Lean files (~18M LOC; Langlands reciprocity for GL_n, Grand RH, Ramanujan-Selberg)",
+        "challenge_lines": chal_lines,
+        "challenge_definitions_count": def_count,
+        "challenge_theorems_count": thm_count,
+        "challenge_def_to_thm_ratio": round(def_count / max(1, thm_count), 2),
+        "new_file_modify_env_count": new_file_count,
+        "classical_epsilon_count": epsilon_count,
+        "function_invfun_count": invfun_count,
+        "sorry_total_count": sorry_total,
+        "sorry_in_definitions_lower_bound": max(0, sorry_total - thm_count),
+        "comparator_theorem_names_total": len(thm_names),
+        "proof_aux_theorem_count": proof_aux_count,
+        "definition_names_count": len(def_names) if isinstance(def_names, list) else 0,
+        "enable_nanoda": bool(comp.get("enable_nanoda", False)) if isinstance(comp, dict) else False,
+        "mit_sutherland_page_fetched": mit_ok,
+        "export_uncompressed_gb": 99.7,
+        "con_ron_arena_capacity_declined": mentions_con_ron_arena,
+        "lean_proof_audit_v0_3_0_coverage": {
+            "elab_new_file_modify_env": "CHALLENGE_METAPROGRAMMING_MUTATION / GUARD_CHALLENGE_METAPROGRAMMING",
+            "sorry_in_definitions_and_proof_N": "CHALLENGE_SORRY_IN_DEFINITION / GUARD_CHALLENGE_SORRY_IN_DEF",
+            "classical_epsilon_totalized_defs": "SUSPICIOUS_JUNK_VALUE_DEF / GUARD_SUSPICIOUS_JUNK_VALUE",
+            "con_ron_99_7gb_arena_limit": "intutic/sharded_export_compare.py (per-theorem sharded comparator)",
+        },
+    }
+
+
 def audit_cryptproofs_baseline() -> dict[str, Any]:
     adv_path = os.path.join(BENCH_DIR, "adversarial_benchmark_results.json")
     if os.path.isfile(adv_path):
@@ -285,7 +344,7 @@ def audit_cryptproofs_baseline() -> dict[str, Any]:
         coupling = []
 
     return {
-        "repository": "intutic/crypt-proofs + intutic/lean-proof-audit v0.2.1",
+        "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.0",
         "challenge_imports": chal_imports,
         "challenge_defs_imports": defs_imports,
         "challenge_solution_import_coupling_count": len(coupling),
@@ -298,8 +357,8 @@ def audit_cryptproofs_baseline() -> dict[str, Any]:
             "con-leche --verified",
             "con-ron --verified",
         ],
-        "adversarial_cheats_total": int(adv.get("cheats_total", 13)),
-        "adversarial_cheats_caught": int(adv.get("cheats_caught", 13)),
+        "adversarial_cheats_total": int(adv.get("cheats_total", 15)),
+        "adversarial_cheats_caught": int(adv.get("cheats_caught", 15)),
         "adversarial_recall_pct": float(adv.get("recall_pct", 100.0)),
         "false_positive_rate_pct": float(adv.get("false_positive_rate_pct", 0.0)),
     }
@@ -313,6 +372,7 @@ def run_public_corpus_audit(out_path: str | None = None) -> dict[str, Any]:
         "openai_math": audit_openai_comparator_challenges(),
         "quantum_topology_golden_library": audit_quantum_topology_corpus(),
         "fermats_last_theorem": audit_fermat_formalization_corpus(),
+        "constantterm_gln": audit_constantterm_gln_corpus(),
         "cryptproofs_reference_baseline": audit_cryptproofs_baseline(),
     }
     report["wall_time_seconds"] = round(time.perf_counter() - t0, 3)

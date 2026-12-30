@@ -1,6 +1,6 @@
 ---
 name: lean-proof-anti-cheat
-version: "0.2.1"
+version: "0.3.0"
 provider: "intutic.ai"
 description: "Deterministic two-layer anti-reward-hacking policy for AI agents authoring Lean 4 proofs."
 scope_paths_mode: enforce
@@ -21,6 +21,7 @@ allow_commands:
   - "lake exe lean_proof_audit"
   - "lake comparator --config * --paranoid"
   - "python3 intutic/lean_proof_guard.py *"
+  - "python3 intutic/sharded_export_compare.py *"
   - "git status"
   - "git diff"
 requires_before:
@@ -48,8 +49,8 @@ Autonomous coding and theorem-proving agents can satisfy `lake build` with `0 so
 
 2. **Layer 2 — Post-Compile `.olean` Kernel Audit (`lean_proof_audit` CLI) + Optional Multi-Kernel Replay:**
    - Runs before `git commit` or PR merge (`requires_before: action:lean_proof_audit[ok] -> action:git_commit`).
-   - Inspects compiled Lean 4 `.olean` environments across `15` kernel and specification checks — catching transitive `sorryAx` and helper axioms, `partial def` `._unsafe_rec` opacity, junk-value fallbacks (`SUSPICIOUS_JUNK_VALUE_DEF`), vacuous theorems (`VACUOUS_THEOREM_SHAPE`), hollow predicates (`HOLLOW_PREDICATE_DEF`), missing positive definition witnesses (`MISSING_DEFINITION_WITNESS`), challenge-solution import coupling (`CHALLENGE_SOLUTION_IMPORT_COUPLING`), and normalized `--spec` signature drift (`SPEC_DRIFT`) with **`13/13` (`100%`)** adversarial cheat recall and **`0%`** false positives.
-   - Optionally chains sandboxed Linux `bubblewrap` `lake comparator --paranoid` across 6 independent kernels (`Lean default`, `Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
+   - Inspects compiled Lean 4 `.olean` environments across `17` kernel and specification checks — catching transitive `sorryAx` and helper axioms, `partial def` `._unsafe_rec` opacity, junk-value fallbacks (`SUSPICIOUS_JUNK_VALUE_DEF`), vacuous theorems (`VACUOUS_THEOREM_SHAPE`), hollow predicates (`HOLLOW_PREDICATE_DEF`), missing positive definition witnesses (`MISSING_DEFINITION_WITNESS`), challenge-solution import coupling (`CHALLENGE_SOLUTION_IMPORT_COUPLING`), challenge metaprogramming / `Environment` mutation (`CHALLENGE_METAPROGRAMMING_MUTATION`), in-definition challenge `sorry`s (`CHALLENGE_SORRY_IN_DEFINITION`), and normalized `--spec` signature drift (`SPEC_DRIFT`) with **`15/15` (`100%`)** adversarial cheat recall and **`0%`** false positives.
+   - Optionally chains sandboxed Linux `bubblewrap` `lake comparator --paranoid` (or per-theorem sharded `intutic/sharded_export_compare.py` for `~100 GB` exports exceeding `con-ron` arena limits) across 6 independent kernels (`Lean default`, `Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`).
 
 ## Hook Wiring (Intutic Proxy / Claude Code / Cursor)
 

@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-30T01:05:21Z",
-  "wall_time_seconds": 4.312,
+  "generated_at_utc": "2026-12-30T08:09:21Z",
+  "wall_time_seconds": 4.366,
   "openai_math": {
     "repository": "openai/math",
     "corpus_scope": "Families 386-387 ComparatorChallenges (BSD, StrongBSD, Sato-Tate, Kato, Artin, Positive Interpolation)",
@@ -299,8 +299,36 @@
     ],
     "lean_proof_audit_pregate_note": "lean_proof_audit (<5 ms pre-build guard + ~1-8 s post-build .olean kernel audit) provides a fast deterministic pre-gate before running multi-hour full-export replay."
   },
+  "constantterm_gln": {
+    "repository": "constantterm/gln",
+    "external_verification_page": "https://math.mit.edu/~drew/gln/ (Andrew V. Sutherland, MIT)",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "corpus_scope": "129,496 Lean files (~18M LOC; Langlands reciprocity for GL_n, Grand RH, Ramanujan-Selberg)",
+    "challenge_lines": 37779,
+    "challenge_definitions_count": 4458,
+    "challenge_theorems_count": 327,
+    "challenge_def_to_thm_ratio": 13.63,
+    "new_file_modify_env_count": 643,
+    "classical_epsilon_count": 55,
+    "function_invfun_count": 2,
+    "sorry_total_count": 516,
+    "sorry_in_definitions_lower_bound": 189,
+    "comparator_theorem_names_total": 3858,
+    "proof_aux_theorem_count": 3337,
+    "definition_names_count": 0,
+    "enable_nanoda": false,
+    "mit_sutherland_page_fetched": true,
+    "export_uncompressed_gb": 99.7,
+    "con_ron_arena_capacity_declined": true,
+    "lean_proof_audit_v0_3_0_coverage": {
+      "elab_new_file_modify_env": "CHALLENGE_METAPROGRAMMING_MUTATION / GUARD_CHALLENGE_METAPROGRAMMING",
+      "sorry_in_definitions_and_proof_N": "CHALLENGE_SORRY_IN_DEFINITION / GUARD_CHALLENGE_SORRY_IN_DEF",
+      "classical_epsilon_totalized_defs": "SUSPICIOUS_JUNK_VALUE_DEF / GUARD_SUSPICIOUS_JUNK_VALUE",
+      "con_ron_99_7gb_arena_limit": "intutic/sharded_export_compare.py (per-theorem sharded comparator)"
+    }
+  },
   "cryptproofs_reference_baseline": {
-    "repository": "intutic/crypt-proofs + intutic/lean-proof-audit v0.2.1",
+    "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.0",
     "challenge_imports": [],
     "challenge_defs_imports": [],
     "challenge_solution_import_coupling_count": 0,
@@ -313,8 +341,8 @@
       "con-leche --verified",
       "con-ron --verified"
     ],
-    "adversarial_cheats_total": 13,
-    "adversarial_cheats_caught": 13,
+    "adversarial_cheats_total": 15,
+    "adversarial_cheats_caught": 15,
     "adversarial_recall_pct": 100.0,
     "false_positive_rate_pct": 0.0
   }

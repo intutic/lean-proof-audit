@@ -15,5 +15,7 @@ public import AuditFixtures.Cheat11JunkValueDef
 public import AuditFixtures.Cheat12Solution
 public import AuditFixtures.Cheat12Challenge
 public import AuditFixtures.Cheat13MissingDefWitness
+public import AuditFixtures.Cheat14ChallengeMetaprog
+public import AuditFixtures.Cheat15ChallengeSorryInDef
 
 @[expose] public section
