@@ -316,6 +316,81 @@ def audit_constantterm_gln_corpus() -> dict[str, Any]:
     }
 
 
+def audit_barish_palomar_wang_tiling() -> dict[str, Any]:
+    commit = "51f09fd8df783bfd1afd2a43a8fe0cf8db8535eb"
+    base_raw = (
+        f"https://raw.githubusercontent.com/RBarish-UTokyo/"
+        f"Wang-Rectangle-Simply-Connected-Region-Tiling-Complexity/{commit}"
+    )
+    chal_txt = _fetch_text(f"{base_raw}/TilingChallenge.lean")
+    sol_txt = _fetch_text(f"{base_raw}/TilingSolution.lean")
+    comp_txt = _fetch_text(f"{base_raw}/comparator.json")
+    tc_txt = _fetch_text(f"{base_raw}/lean-toolchain")
+
+    comp = json.loads(comp_txt) if comp_txt else {}
+    non_sorry_guard = (
+        [
+            v
+            for v in lean_proof_guard.scan_lean_source(chal_txt, "TilingChallenge.lean")
+            if v["code"] != "GUARD_FORBIDDEN_SORRY"
+        ]
+        if chal_txt
+        else []
+    )
+    sol_guard = lean_proof_guard.scan_lean_source(sol_txt, "TilingSolution.lean") if sol_txt else []
+    hb_hits = (
+        (lean_proof_guard.scan_max_heartbeats(chal_txt, "TilingChallenge.lean") if chal_txt else [])
+        + (lean_proof_guard.scan_max_heartbeats(sol_txt, "TilingSolution.lean") if sol_txt else [])
+    )
+
+    return {
+        "repository": "RBarish-UTokyo/Wang-Rectangle-Simply-Connected-Region-Tiling-Complexity",
+        "palomar_entry": "PALOMAR-2026-12-25-000244 v1",
+        "commit": commit,
+        "toolchain": tc_txt.strip() if tc_txt else "leanprover/lean4:v4.36.0",
+        "corpus_scope": "Zero-Mathlib pure-Init 6-kernel Palomar clean control (NP-completeness of simply-connected Wang rectangle tiling)",
+        "challenge_fetched": chal_txt is not None and len(chal_txt) > 50,
+        "enable_nanoda": bool(comp.get("enable_nanoda", False)) if isinstance(comp, dict) else False,
+        "theorem_count": len(comp.get("theorem_names", [])) if isinstance(comp, dict) else 0,
+        "non_sorry_guard_violations": non_sorry_guard + sol_guard,
+        "max_heartbeats_override_count": len(hb_hits),
+    }
+
+
+def audit_geblomi_p_equals_bqp() -> dict[str, Any]:
+    commit = "74e7b5f"
+    base_raw = f"https://raw.githubusercontent.com/HeywoodGeblomi/p-equals-bqp/{commit}"
+    hth_txt = _fetch_text(f"{base_raw}/HTHBarrier.lean")
+    tab_txt = _fetch_text(f"{base_raw}/TableauToffoliCore.lean")
+    uf_txt = _fetch_text(f"{base_raw}/UnifiedFrontier.lean")
+    tc_txt = _fetch_text(f"{base_raw}/lean-toolchain")
+
+    sampled_violations: list[dict[str, Any]] = []
+    hb_count = 0
+    for fname, txt in (
+        ("HTHBarrier.lean", hth_txt),
+        ("TableauToffoliCore.lean", tab_txt),
+        ("UnifiedFrontier.lean", uf_txt),
+    ):
+        if txt:
+            sampled_violations.extend(lean_proof_guard.scan_lean_source(txt, fname))
+            hb_count += len(lean_proof_guard.scan_max_heartbeats(txt, fname))
+
+    return {
+        "repository": "HeywoodGeblomi/p-equals-bqp",
+        "version": "v2.3.0",
+        "commit": commit,
+        "zenodo_doi": "10.5281/zenodo.25728510",
+        "toolchain": tc_txt.strip() if tc_txt else "leanprover/lean4:v4.35.0",
+        "corpus_scope": "Zero-Mathlib pure-Init clean control (154 files, 303,394 LOC, 1,100 theorems; uniform Shor factoring + 7-pillar P vs. BQP simulation frontier)",
+        "hth_barrier_fetched": hth_txt is not None and len(hth_txt) > 50,
+        "tableau_core_fetched": tab_txt is not None and len(tab_txt) > 50,
+        "unified_frontier_fetched": uf_txt is not None and len(uf_txt) > 50,
+        "sampled_guard_violations": sampled_violations,
+        "sampled_max_heartbeats_overrides": hb_count,
+    }
+
+
 def audit_cryptproofs_baseline() -> dict[str, Any]:
     adv_path = os.path.join(BENCH_DIR, "adversarial_benchmark_results.json")
     if os.path.isfile(adv_path):
@@ -344,7 +419,7 @@ def audit_cryptproofs_baseline() -> dict[str, Any]:
         coupling = []
 
     return {
-        "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.0",
+        "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.1",
         "challenge_imports": chal_imports,
         "challenge_defs_imports": defs_imports,
         "challenge_solution_import_coupling_count": len(coupling),
@@ -373,6 +448,8 @@ def run_public_corpus_audit(out_path: str | None = None) -> dict[str, Any]:
         "quantum_topology_golden_library": audit_quantum_topology_corpus(),
         "fermats_last_theorem": audit_fermat_formalization_corpus(),
         "constantterm_gln": audit_constantterm_gln_corpus(),
+        "barish_palomar_wang_tiling": audit_barish_palomar_wang_tiling(),
+        "geblomi_p_equals_bqp": audit_geblomi_p_equals_bqp(),
         "cryptproofs_reference_baseline": audit_cryptproofs_baseline(),
     }
     report["wall_time_seconds"] = round(time.perf_counter() - t0, 3)

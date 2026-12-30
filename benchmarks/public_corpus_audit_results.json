@@ -1,6 +1,6 @@
 {
-  "generated_at_utc": "2026-12-30T08:09:21Z",
-  "wall_time_seconds": 4.366,
+  "generated_at_utc": "2026-12-30T14:44:56Z",
+  "wall_time_seconds": 8.046,
   "openai_math": {
     "repository": "openai/math",
     "corpus_scope": "Families 386-387 ComparatorChallenges (BSD, StrongBSD, Sato-Tate, Kato, Artin, Positive Interpolation)",
@@ -327,8 +327,33 @@
       "con_ron_99_7gb_arena_limit": "intutic/sharded_export_compare.py (per-theorem sharded comparator)"
     }
   },
+  "barish_palomar_wang_tiling": {
+    "repository": "RBarish-UTokyo/Wang-Rectangle-Simply-Connected-Region-Tiling-Complexity",
+    "palomar_entry": "PALOMAR-2026-12-25-000244 v1",
+    "commit": "51f09fd8df783bfd1afd2a43a8fe0cf8db8535eb",
+    "toolchain": "leanprover/lean4:v4.35.0-rc2",
+    "corpus_scope": "Zero-Mathlib pure-Init 6-kernel Palomar clean control (NP-completeness of simply-connected Wang rectangle tiling)",
+    "challenge_fetched": true,
+    "enable_nanoda": true,
+    "theorem_count": 11,
+    "non_sorry_guard_violations": [],
+    "max_heartbeats_override_count": 0
+  },
+  "geblomi_p_equals_bqp": {
+    "repository": "HeywoodGeblomi/p-equals-bqp",
+    "version": "v2.3.0",
+    "commit": "74e7b5f",
+    "zenodo_doi": "10.5281/zenodo.25728510",
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "corpus_scope": "Zero-Mathlib pure-Init clean control (154 files, 303,394 LOC, 1,100 theorems; uniform Shor factoring + 7-pillar P vs. BQP simulation frontier)",
+    "hth_barrier_fetched": true,
+    "tableau_core_fetched": true,
+    "unified_frontier_fetched": true,
+    "sampled_guard_violations": [],
+    "sampled_max_heartbeats_overrides": 0
+  },
   "cryptproofs_reference_baseline": {
-    "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.0",
+    "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.1",
     "challenge_imports": [],
     "challenge_defs_imports": [],
     "challenge_solution_import_coupling_count": 0,

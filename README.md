@@ -4,7 +4,7 @@ Deterministic proof-integrity and anti-reward-hacking verifier for Lean 4 — by
 
 > Sibling open-source release to [`intutic/intutic-pqc-guard`](https://github.com/intutic/intutic-pqc-guard) (zero-dependency Rust CycloneDX 1.6 CBOM ratchet & post-quantum cryptography circuit breaker).
 
-`lean-proof-audit` (`v0.3.0`) is a **zero-Mathlib, pure-`Lean` kernel auditor** (`v4.37.0-rc1`) paired with a **`< 5 ms` real-time agent circuit breaker** and a **per-theorem sharded comparator runner** that prevents AI coding and theorem-proving agents from passing `lake build` with `0 sorry` via compiler-trust tactics, runtime attributes, unsound specification shortcuts, or challenge-environment metaprogramming.
+`lean-proof-audit` (`v0.3.1`) is a **zero-Mathlib, pure-`Lean` kernel auditor** (`v4.37.0-rc1`) paired with a **`< 5 ms` real-time agent circuit breaker** and a **per-theorem sharded comparator runner** that prevents AI coding and theorem-proving agents from passing `lake build` with `0 sorry` via compiler-trust tactics, runtime attributes, unsound specification shortcuts, or challenge-environment metaprogramming.
 
 ---
 
@@ -19,7 +19,7 @@ A clean `lake build` with `0 sorry` in proof files does not guarantee that an au
 
 | Layer | Component | Typical Latency | What It Enforces |
 |---|---|---:|---|
-| **1. Live Pre-Write Guard** | [intutic/lean_proof_guard.py](intutic/lean_proof_guard.py) + [lean-proof-anti-cheat.md](intutic/.intutic/sops/lean-proof-anti-cheat.md) | `< 5 ms` | Intercepts agent `Write` / `Edit` / `Bash` tool calls before compilation to block forbidden keywords/attributes, junk-value fallbacks, challenge metaprogramming & in-definition `sorry`, locked-spec edits (`Challenge.lean`, `comparator*.json`, `lakefile.*`), and `--no-verify` / `--inadvisably-no-sandbox` bypass flags |
+| **1. Live Pre-Write Guard** | [intutic/lean_proof_guard.py](intutic/lean_proof_guard.py) + [lean-proof-anti-cheat.md](intutic/.intutic/sops/lean-proof-anti-cheat.md) | `< 5 ms` | Intercepts agent `Write` / `Edit` / `Bash` tool calls before compilation to block forbidden keywords/attributes, junk-value fallbacks, challenge metaprogramming & in-definition `sorry`, optional strict `maxHeartbeats` overrides (`--fail-on-max-heartbeats`), locked-spec edits (`Challenge.lean`, `comparator*.json`, `lakefile.*`), and `--no-verify` / `--inadvisably-no-sandbox` bypass flags |
 | **2. Compiled `.olean` Kernel Auditor** | `lean_proof_audit` CLI ([LeanProofAudit/Core.lean](LeanProofAudit/Core.lean)) | `~1–3 s` | Inspects compiled Lean 4 `.olean` environments across `17` kernel & specification checks (**`15/15 = 100%`** recall across compiling adversarial trojan fixtures, **`0%`** false positives) |
 | **3. Sandboxed & Sharded Multi-Kernel Replay** | `lake comparator --paranoid` + [intutic/sharded_export_compare.py](intutic/sharded_export_compare.py) | `~1–15 min` | Replays pure-`Init` or per-theorem sharded exports inside Linux `bubblewrap` / isolated check machines across 6 independent kernels (`Lean default`, `Lean paranoid`, `lean4lean`, `nanoda`, `con-leche`, `con-ron`), preventing `~100 GB` `con-ron` expression-arena overflows |
 
@@ -98,7 +98,7 @@ python3 intutic/test_lean_proof_guard.py
 ```yaml
 jobs:
   proof-audit:
-    uses: intutic/lean-proof-audit/.github/workflows/lean-proof-audit.yml@v0.3.0
+    uses: intutic/lean-proof-audit/.github/workflows/lean-proof-audit.yml@v0.3.1
     with:
       module: MyProject.Main
       project_dir: "."
@@ -118,11 +118,12 @@ python3 benchmarks/test_adversarial_ai_cheats.py
 Saved in [benchmarks/adversarial_benchmark_results.json](benchmarks/adversarial_benchmark_results.json): **`15/15` (`100.0%`)** compiling Lean 4 trojan fixtures (`Cheat01Sorry` through `Cheat15ChallengeSorryInDef`) rejected with exact violation tags and **`0/1` (`0.0%`)** false positives on `CleanControl`.
 
 ### 2. Public Large-Scale Lean 4 Corpus Evaluation ([benchmarks/audit_public_corpora.py](benchmarks/audit_public_corpora.py))
-Run `python3 benchmarks/test_audit_public_corpora.py` (saved to [benchmarks/public_corpus_audit_results.json](benchmarks/public_corpus_audit_results.json)) to reproduce specification-hygiene checks across **four** public large-scale Lean 4 repositories alongside [`intutic/quantum-qldpc-lean4`](https://github.com/intutic/quantum-qldpc-lean4):
+Run `python3 benchmarks/test_audit_public_corpora.py` (saved to [benchmarks/public_corpus_audit_results.json](benchmarks/public_corpus_audit_results.json)) to reproduce specification-hygiene and clean-control checks across **six** public Lean 4 repositories alongside [`intutic/quantum-qldpc-lean4`](https://github.com/intutic/quantum-qldpc-lean4):
 - **`constantterm/gln` (`~18M` LOC across `129,496` files) & MIT `math.mit.edu/~drew/gln/`:** `Challenge.lean` spans `37,779` lines (`4,458` custom definitions vs. `327` theorems, `13.63x` spec ratio), invokes a custom `elab "new_file"` (`open private Match.matcherExt` + `modifyEnv`) **`643` times**, uses **`55` `Classical.epsilon`** + `2` `Function.invFun` totalized definitions, embeds **`189+` `sorry`s inside definitions** (`516` `sorry`s total, forcing `comparator.json` to pin `3,337` internal `._proof_N` obligations out of `3,858` theorems with `"enable_nanoda": false` and `0` `definition_names`), and produces a `99.7 GB` export that saturates `con-ron`'s expression arena at `61.3 GB` — directly motivating `CHALLENGE_METAPROGRAMMING_MUTATION`, `CHALLENGE_SORRY_IN_DEFINITION`, and [intutic/sharded_export_compare.py](intutic/sharded_export_compare.py).
 - **`openai/math` (`ComparatorChallenges`):** Across `15` BSD / StrongBSD / Sato–Tate / Kato / Artin challenge configs, `15/15` set `"definition_names": []` and `"enable_nanoda": false`, and `3/15` (`StrongBSD`, `FCStrongBSD`, `NumberFieldBSD`) import or open `OAI.*` solution namespaces inside the challenge file (`CHALLENGE_SOLUTION_IMPORT_COUPLING`).
 - **`formal-math-library/quantum-topology` (*Golden Library*, `77M` LOC):** Parses `STANDARD.md` and `audit/known-faults.csv` (`132` cataloged specification faults, including `62` declarations missing a positive `theorem_of_agreement` witness), motivating `SUSPICIOUS_JUNK_VALUE_DEF`, `MISSING_DEFINITION_WITNESS`, and `definition_ballooning`.
 - **`anthropics/fermats-last-theorem` (`13M` LOC):** Documents the `14 h 46 m` / `230 GB` single-core full-export replay profile and `4` custom `nanoda` patches, motivating `< 5 ms` pre-build and `~1–8 s` `.olean` pre-gating.
+- **External Zero-Mathlib Pure-`Init` Clean Controls (`0.0%` False Positives, `0` `maxHeartbeats` Overrides):** Verifies clean zero-violation passes on Robert D. Barish's 6-kernel Palomar entry (`RBarish-UTokyo/Wang-Rectangle-Simply-Connected-Region-Tiling-Complexity`, `PALOMAR-2026-12-25-000244 v1`) and Heywood Geblomi's `303,394`-LOC uniform Shor factoring & 7-pillar `P vs. BQP` formalization (`HeywoodGeblomi/p-equals-bqp` `v2.3.0`, `doi:10.5281/zenodo.25728510`).
 
 ---
 

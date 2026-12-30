@@ -199,6 +199,48 @@ theorem ok_add (n : Nat) : n + 0 = n := Nat.add_zero n
         self.assertNotIn("GUARD_CHALLENGE_METAPROGRAMMING", codes_clean)
         self.assertNotIn("GUARD_CHALLENGE_SORRY_IN_DEF", codes_clean)
 
+    def test_08_max_heartbeats_override_telemetry_and_strict_flag(self) -> None:
+        src_hb = (
+            "-- comment mentioning set_option maxHeartbeats 999999\n"
+            "set_option maxHeartbeats 800000\n"
+            "set_option synthInstance.maxHeartbeats 40000\n"
+            "theorem heavy (n : Nat) : n + 0 = n := Nat.add_zero n\n"
+        )
+        # 1. Telemetry helper returns exact non-comment occurrences
+        hb_hits = lean_proof_guard.scan_max_heartbeats(src_hb, "Heavy.lean")
+        self.assertEqual(len(hb_hits), 2)
+        self.assertEqual(hb_hits[0]["line"], 2)
+        self.assertEqual(hb_hits[1]["line"], 3)
+
+        # 2. Default scan_lean_source remains backward-compatible (0 violations when strict flag off)
+        self.assertEqual(lean_proof_guard.scan_lean_source(src_hb, "Heavy.lean"), [])
+
+        # 3. Strict mode (fail_on_max_heartbeats=True and --fail-on-max-heartbeats) blocks overrides
+        strict_hits = lean_proof_guard.scan_lean_source(
+            src_hb, "Heavy.lean", fail_on_max_heartbeats=True
+        )
+        self.assertEqual({v["code"] for v in strict_hits}, {"GUARD_MAX_HEARTBEATS_OVERRIDE"})
+        self.assertEqual(len(strict_hits), 2)
+
+        ev = {
+            "tool_name": "Edit",
+            "tool_input": {
+                "file_path": "MyPkg/Proof.lean",
+                "new_string": src_hb,
+            },
+        }
+        proc = subprocess.run(
+            [sys.executable, GUARD_SCRIPT, "--hook-stdin", "--fail-on-max-heartbeats"],
+            input=json.dumps(ev),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(proc.returncode, 2)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["decision"], "block")
+        self.assertIn("GUARD_MAX_HEARTBEATS_OVERRIDE", {v["code"] for v in out["violations"]})
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

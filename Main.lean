@@ -153,7 +153,7 @@ def main (args : List String) : IO UInt32 := do
   let passed := allViolations.isEmpty
   let reportObj := Json.mkObj [
     ("tool", Json.str "lean_proof_audit"),
-    ("version", Json.str "0.3.0"),
+    ("version", Json.str "0.3.1"),
     ("status", Json.str (if passed then "PASS" else "FAIL")),
     ("modules_requested", Json.arr (cli.modules.map Json.str)),
     ("root_prefixes", Json.arr (prefixes.map fun p => Json.str p.toString)),
@@ -173,7 +173,7 @@ def main (args : List String) : IO UInt32 := do
   if let some jp := cli.jsonOut then
     IO.FS.writeFile jp reportObj.pretty
 
-  IO.println s!"lean_proof_audit v0.3.0: status={if passed then "PASS" else "FAIL"} target_modules={l1.targetModules.size} target_theorems={targetTheorems} violations={allViolations.size}"
+  IO.println s!"lean_proof_audit v0.3.1: status={if passed then "PASS" else "FAIL"} target_modules={l1.targetModules.size} target_theorems={targetTheorems} violations={allViolations.size}"
   for v in allViolations do
     IO.eprintln s!"  [{v.code}] {v.decl} ({v.module}): {v.message}"
   return if passed then 0 else 1

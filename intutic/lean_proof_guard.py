@@ -94,6 +94,12 @@ CHALLENGE_METAPROGRAMMING_RULE: tuple[str, re.Pattern[str], str] = (
     "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden.",
 )
 
+MAX_HEARTBEATS_RULE: tuple[str, re.Pattern[str], str] = (
+    "GUARD_MAX_HEARTBEATS_OVERRIDE",
+    re.compile(r"\bset_option\s+(?:synthInstance\.)?maxHeartbeats\b"),
+    "Non-default `maxHeartbeats` override (`set_option maxHeartbeats` / `set_option synthInstance.maxHeartbeats`) is forbidden under strict heartbeat enforcement.",
+)
+
 TOP_LEVEL_DEF_START_RE: re.Pattern[str] = re.compile(
     r"^\s*(?:@\[[^\]]*\]\s*)*(?:public\s+|private\s+|protected\s+|noncomputable\s+)*(?:def|abbrev|instance|structure|class)\b"
 )
@@ -206,7 +212,29 @@ def is_locked_spec_path(path: str, locked_globs: tuple[str, ...] = DEFAULT_LOCKE
     return False
 
 
-def scan_lean_source(src: str, file_path: str = "<stdin>") -> list[dict[str, Any]]:
+def scan_max_heartbeats(src: str, file_path: str = "<stdin>") -> list[dict[str, Any]]:
+    """Return non-comment `set_option [synthInstance.]maxHeartbeats` occurrences."""
+    cleaned = strip_lean_comments_and_strings(src)
+    hits: list[dict[str, Any]] = []
+    code, pattern, message = MAX_HEARTBEATS_RULE
+    for line_no, line in enumerate(cleaned.splitlines(), start=1):
+        m = pattern.search(line)
+        if m:
+            hits.append({
+                "code": code,
+                "file": file_path,
+                "line": line_no,
+                "match": m.group(0).strip(),
+                "message": message,
+            })
+    return hits
+
+
+def scan_lean_source(
+    src: str,
+    file_path: str = "<stdin>",
+    fail_on_max_heartbeats: bool = False,
+) -> list[dict[str, Any]]:
     """Scan Lean 4 source text and return deterministic violation dicts."""
     cleaned = strip_lean_comments_and_strings(src)
     violations: list[dict[str, Any]] = []
@@ -224,6 +252,16 @@ def scan_lean_source(src: str, file_path: str = "<stdin>") -> list[dict[str, Any
                     "line": line_no,
                     "match": m.group(0).strip(),
                     "message": message,
+                })
+        if fail_on_max_heartbeats:
+            m_hb = MAX_HEARTBEATS_RULE[1].search(line)
+            if m_hb:
+                violations.append({
+                    "code": MAX_HEARTBEATS_RULE[0],
+                    "file": file_path,
+                    "line": line_no,
+                    "match": m_hb.group(0).strip(),
+                    "message": MAX_HEARTBEATS_RULE[2],
                 })
         if is_chal:
             if TOP_LEVEL_DEF_START_RE.search(line):
@@ -270,6 +308,7 @@ def scan_bash_command(command: str) -> list[dict[str, Any]]:
 def evaluate_hook_event(
     event: dict[str, Any],
     locked_globs: tuple[str, ...] = DEFAULT_LOCKED_GLOBS,
+    fail_on_max_heartbeats: bool = False,
 ) -> dict[str, Any]:
     """Evaluate a PreToolUse / Intutic circuit-breaker event JSON payload."""
     t0 = time.perf_counter()
@@ -315,7 +354,13 @@ def evaluate_hook_event(
 
         if file_path.endswith(".lean") or (not file_path and chunks):
             for chunk in chunks:
-                violations.extend(scan_lean_source(chunk, file_path or "<edit>"))
+                violations.extend(
+                    scan_lean_source(
+                        chunk,
+                        file_path or "<edit>",
+                        fail_on_max_heartbeats=fail_on_max_heartbeats,
+                    )
+                )
 
     elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
     blocked = len(violations) > 0
@@ -348,12 +393,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="With --files, also fail if any supplied path matches a locked spec glob.",
     )
+    parser.add_argument(
+        "--fail-on-max-heartbeats",
+        action="store_true",
+        help="Strictly block non-default `set_option [synthInstance.]maxHeartbeats` overrides (`GUARD_MAX_HEARTBEATS_OVERRIDE`).",
+    )
     args = parser.parse_args(argv)
 
     if args.hook_stdin:
         raw = sys.stdin.read().strip()
         event = json.loads(raw) if raw else {}
-        decision = evaluate_hook_event(event)
+        decision = evaluate_hook_event(
+            event,
+            fail_on_max_heartbeats=args.fail_on_max_heartbeats,
+        )
         print(json.dumps(decision))
         return 2 if decision["decision"] == "block" else 0
 
@@ -369,7 +422,13 @@ def main(argv: list[str] | None = None) -> int:
                 })
             if fpath.endswith(".lean") and os.path.isfile(fpath):
                 with open(fpath, encoding="utf-8") as f:
-                    all_violations.extend(scan_lean_source(f.read(), fpath))
+                    all_violations.extend(
+                        scan_lean_source(
+                            f.read(),
+                            fpath,
+                            fail_on_max_heartbeats=args.fail_on_max_heartbeats,
+                        )
+                    )
         result = {
             "guard": "intutic_lean_proof_guard",
             "decision": "block" if all_violations else "allow",

@@ -51,7 +51,20 @@ class TestAuditPublicCorpora(unittest.TestCase):
         self.assertGreaterEqual(gln["sorry_in_definitions_lower_bound"], 150)
         self.assertTrue(gln["mit_sutherland_page_fetched"])
 
-        # 5. Reference baseline (0 coupling, 0 verifier patches, 15/15 recall)
+        # 5. Zero-Mathlib pure-Init external clean controls (Barish Palomar + Geblomi p-equals-bqp v2.3.0)
+        barish = loaded["barish_palomar_wang_tiling"]
+        self.assertTrue(barish["challenge_fetched"])
+        self.assertEqual(barish["non_sorry_guard_violations"], [])
+        self.assertEqual(barish["max_heartbeats_override_count"], 0)
+        self.assertTrue(barish["enable_nanoda"])
+
+        bqp = loaded["geblomi_p_equals_bqp"]
+        self.assertTrue(bqp["hth_barrier_fetched"])
+        self.assertTrue(bqp["tableau_core_fetched"])
+        self.assertEqual(bqp["sampled_guard_violations"], [])
+        self.assertEqual(bqp["sampled_max_heartbeats_overrides"], 0)
+
+        # 6. Reference baseline (0 coupling, 0 verifier patches, 15/15 recall)
         ours = loaded["cryptproofs_reference_baseline"]
         self.assertEqual(ours["challenge_solution_import_coupling_count"], 0)
         self.assertEqual(ours["custom_kernel_patches"], 0)

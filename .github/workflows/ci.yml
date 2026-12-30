@@ -43,7 +43,7 @@ jobs:
           sh /tmp/elan-init.sh -y --default-toolchain none
           rm -f /tmp/elan-init.sh
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build zero-Mathlib lean_proof_audit v0.3.0 and 15-vector fixtures
+      - name: Build zero-Mathlib lean_proof_audit v0.3.1 and 15-vector fixtures
         run: |
           LEAN_NUM_THREADS=2 lake --log-level=error build
           (cd benchmarks/fixtures && LEAN_NUM_THREADS=2 lake --log-level=error build)
