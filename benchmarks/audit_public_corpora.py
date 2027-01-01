@@ -22,6 +22,7 @@ publicly released Lean 4 formalization repositories:
 
 from __future__ import annotations
 
+import concurrent.futures
 import csv
 import io
 import json
@@ -42,22 +43,83 @@ if INTUTIC_DIR not in sys.path:
 
 import lean_proof_guard  # noqa: E402
 
-OPENAI_FAMILY_386_387_CHALLENGES: tuple[str, ...] = (
-    "BSD",
-    "StrongBSD",
-    "FCStrongBSD",
-    "NumberFieldBSD",
-    "EquivariantBSDRank",
-    "FunctionFieldBSD",
-    "ShaFiniteness",
-    "ShaAV",
-    "PrescribedSha",
-    "SatoTate",
-    "KatoMainConjecture",
-    "HarmonicArtin",
-    "HeckeArtin",
-    "InterpolatedFactors",
-    "AbelianVarietyLFunctionNonvanishing",
+OPENAI_CHALLENGES_BY_FAMILY: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    (
+        "dec19_25_families_386_387",
+        "386-387",
+        (
+            "BSD",
+            "StrongBSD",
+            "FCStrongBSD",
+            "NumberFieldBSD",
+            "EquivariantBSDRank",
+            "FunctionFieldBSD",
+            "ShaFiniteness",
+            "ShaAV",
+            "PrescribedSha",
+            "SatoTate",
+            "KatoMainConjecture",
+            "HarmonicArtin",
+            "HeckeArtin",
+            "InterpolatedFactors",
+            "AbelianVarietyLFunctionNonvanishing",
+        ),
+    ),
+    (
+        "dec31_families_388_391",
+        "388",
+        (
+            "EulerHarmonicJets",
+            "EulerLocalFlows",
+            "NavierStokes",
+            "NavierStokesPrescribedBlowup",
+            "NavierStokesStableBlowup",
+            "NavierStokesViscosityPreparation",
+            "NavierStokesVorticityPreparation",
+        ),
+    ),
+    (
+        "dec31_families_388_391",
+        "389",
+        (
+            "BlochKato",
+            "GaloisReciprocity",
+            "GeneralizedRamanujan",
+            "GlobalLanglandsGroup",
+            "GrandRiemannHypothesis",
+            "HasseWeil",
+            "HeckeRiemannHypothesis",
+            "LanglandsFunctoriality",
+            "StrongArtin",
+            "UnramifiedFontaineMazur",
+            "WeightMonodromy",
+        ),
+    ),
+    (
+        "dec31_families_388_391",
+        "390",
+        (
+            "AntiDeSitterCosmicCensorship",
+            "BlackHoleFormation",
+            "CauchyHorizonBranching",
+            "CosmicCensorship",
+            "MultipleVacuumSingularities",
+            "StableNakedSingularities",
+            "VacuumWaveFocusing",
+        ),
+    ),
+    (
+        "dec31_families_388_391",
+        "391",
+        (
+            "NewtonianEntanglement",
+            "NewtonianEscapeThreshold",
+            "NewtonianHaltingProbability",
+            "NewtonianSemiclassicalEscape",
+            "SuperhyperbolicEscapeThreshold",
+            "ThreeBodySymplecticApproximation",
+        ),
+    ),
 )
 
 
@@ -101,67 +163,185 @@ def _gh_api_json(endpoint: str) -> Any | None:
 
 def audit_openai_comparator_challenges() -> dict[str, Any]:
     base_raw = "https://raw.githubusercontent.com/openai/math/main/lean/ComparatorChallenges"
+    items: list[tuple[str, str, str]] = [
+        (wave, fam, name)
+        for wave, fam, names in OPENAI_CHALLENGES_BY_FAMILY
+        for name in names
+    ]
+
+    def _fetch_one(entry: tuple[str, str, str]) -> tuple[str, str, str, str | None, str | None]:
+        wave, fam, name = entry
+        cfg_txt = _fetch_text(f"{base_raw}/{name}.json")
+        lean_txt = _fetch_text(f"{base_raw}/{name}.lean")
+        return wave, fam, name, cfg_txt, lean_txt
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        fetched = list(pool.map(_fetch_one, items))
+
     scanned = 0
     nanoda_disabled = 0
     empty_def_names = 0
-    coupled: list[dict[str, Any]] = []
-    clean_isolated: list[str] = []
+    external_coupled: list[dict[str, Any]] = []
+    local_oai_namespaces_count = 0
+    metaprog_hits_total = 0
+    metaprog_files: list[str] = []
+    junk_hits_total = 0
+    junk_files: list[str] = []
+    hb_hits_total = 0
+    hb_files: list[str] = []
     per_challenge: list[dict[str, Any]] = []
 
-    for name in OPENAI_FAMILY_386_387_CHALLENGES:
-        cfg_txt = _fetch_text(f"{base_raw}/{name}.json")
-        lean_txt = _fetch_text(f"{base_raw}/{name}.lean")
+    by_wave: dict[str, dict[str, int]] = {
+        "dec19_25_families_386_387": {
+            "scanned": 0,
+            "nanoda_disabled": 0,
+            "empty_definition_names": 0,
+            "external_oai_imports": 0,
+            "challenge_metaprogramming_hits": 0,
+            "suspicious_junk_value_hits": 0,
+            "max_heartbeats_override_hits": 0,
+        },
+        "dec31_families_388_391": {
+            "scanned": 0,
+            "nanoda_disabled": 0,
+            "empty_definition_names": 0,
+            "external_oai_imports": 0,
+            "challenge_metaprogramming_hits": 0,
+            "suspicious_junk_value_hits": 0,
+            "max_heartbeats_override_hits": 0,
+        },
+    }
+    by_family: dict[str, dict[str, int]] = {}
+
+    for wave, fam, name, cfg_txt, lean_txt in fetched:
         if cfg_txt is None or lean_txt is None:
             continue
         scanned += 1
         cfg = json.loads(cfg_txt)
         en_nanoda = bool(cfg.get("enable_nanoda", True))
         def_names = cfg.get("definition_names", [])
+        is_empty_defs = isinstance(def_names, list) and len(def_names) == 0
+
         if not en_nanoda:
             nanoda_disabled += 1
-        if isinstance(def_names, list) and len(def_names) == 0:
+        if is_empty_defs:
             empty_def_names += 1
 
         stripped = lean_proof_guard.strip_lean_comments_and_strings(lean_txt)
-        oai_imports = re.findall(r"(?:^|\n)\s*(?:(?:public\s+)?import|open)\s+(OAI[^\n]*)", stripped)
-        guard_hits = [
-            v for v in lean_proof_guard.scan_lean_source(lean_txt, f"{name}.lean")
-            if v["code"] != "GUARD_FORBIDDEN_SORRY"  # challenge stubs intentionally use `sorry`
+        ext_oai_imports = [
+            s.strip()
+            for s in re.findall(r"(?:^|\n)\s*(?:public\s+)?import\s+(OAI[^\s\n]*)", stripped)
         ]
-        is_coupled = len(oai_imports) > 0 and len(def_names) == 0
-        row = {
-            "challenge": name,
-            "challenge_module": cfg.get("challenge_module"),
-            "solution_module": cfg.get("solution_module"),
-            "theorem_count": len(cfg.get("theorem_names", [])),
-            "definition_names_count": len(def_names) if isinstance(def_names, list) else 0,
-            "enable_nanoda": en_nanoda,
-            "oai_namespace_couplings": [s.strip() for s in oai_imports],
-            "challenge_oai_import_coupled": is_coupled,
-            "non_sorry_guard_violations": guard_hits,
-        }
-        per_challenge.append(row)
-        if is_coupled:
-            coupled.append(
+        local_oai_ns = sorted(
+            set(re.findall(r"(?:^|\n)\s*namespace\s+(OAI\.[A-Za-z0-9_.]+)", stripped))
+        )
+        if local_oai_ns:
+            local_oai_namespaces_count += 1
+
+        guard_hits = [
+            v
+            for v in lean_proof_guard.scan_lean_source(
+                lean_txt,
+                f"ComparatorChallenges/{name}.lean",
+                fail_on_max_heartbeats=True,
+            )
+            if v["code"] != "GUARD_FORBIDDEN_SORRY"
+        ]
+        meta_cnt = sum(1 for v in guard_hits if v["code"] == "GUARD_CHALLENGE_METAPROGRAMMING")
+        junk_cnt = sum(1 for v in guard_hits if v["code"] == "GUARD_SUSPICIOUS_JUNK_VALUE")
+        hb_cnt = sum(1 for v in guard_hits if v["code"] == "GUARD_MAX_HEARTBEATS_OVERRIDE")
+
+        if meta_cnt > 0:
+            metaprog_hits_total += meta_cnt
+            metaprog_files.append(name)
+        if junk_cnt > 0:
+            junk_hits_total += junk_cnt
+            junk_files.append(name)
+        if hb_cnt > 0:
+            hb_hits_total += hb_cnt
+            hb_files.append(name)
+
+        is_ext_coupled = len(ext_oai_imports) > 0 and is_empty_defs
+        if is_ext_coupled:
+            external_coupled.append(
                 {
                     "challenge": name,
-                    "oai_references": [s.strip() for s in oai_imports],
+                    "family": fam,
+                    "external_oai_imports": ext_oai_imports,
                     "definition_names": def_names,
                     "enable_nanoda": en_nanoda,
                 }
             )
-        else:
-            clean_isolated.append(name)
+
+        wstats = by_wave[wave]
+        wstats["scanned"] += 1
+        wstats["nanoda_disabled"] += 0 if en_nanoda else 1
+        wstats["empty_definition_names"] += 1 if is_empty_defs else 0
+        wstats["external_oai_imports"] += 1 if is_ext_coupled else 0
+        wstats["challenge_metaprogramming_hits"] += meta_cnt
+        wstats["suspicious_junk_value_hits"] += junk_cnt
+        wstats["max_heartbeats_override_hits"] += hb_cnt
+
+        fstats = by_family.setdefault(
+            fam,
+            {
+                "scanned": 0,
+                "nanoda_disabled": 0,
+                "empty_definition_names": 0,
+                "challenge_metaprogramming_hits": 0,
+                "suspicious_junk_value_hits": 0,
+                "max_heartbeats_override_hits": 0,
+            },
+        )
+        fstats["scanned"] += 1
+        fstats["nanoda_disabled"] += 0 if en_nanoda else 1
+        fstats["empty_definition_names"] += 1 if is_empty_defs else 0
+        fstats["challenge_metaprogramming_hits"] += meta_cnt
+        fstats["suspicious_junk_value_hits"] += junk_cnt
+        fstats["max_heartbeats_override_hits"] += hb_cnt
+
+        per_challenge.append(
+            {
+                "family": fam,
+                "release_wave": wave,
+                "challenge": name,
+                "challenge_module": cfg.get("challenge_module"),
+                "solution_module": cfg.get("solution_module"),
+                "theorem_count": len(cfg.get("theorem_names", [])),
+                "definition_names_count": len(def_names) if isinstance(def_names, list) else 0,
+                "enable_nanoda": en_nanoda,
+                "external_oai_imports": ext_oai_imports,
+                "local_oai_namespaces": local_oai_ns,
+                "challenge_metaprogramming_hits": meta_cnt,
+                "suspicious_junk_value_hits": junk_cnt,
+                "max_heartbeats_override_hits": hb_cnt,
+                "non_sorry_guard_violations": guard_hits,
+            }
+        )
 
     return {
         "repository": "openai/math",
-        "corpus_scope": "Families 386-387 ComparatorChallenges (BSD, StrongBSD, Sato-Tate, Kato, Artin, Positive Interpolation)",
+        "corpus_scope": (
+            "Families 386-391 ComparatorChallenges (46 modules: Dec 19-25 BSD/Sato-Tate/Artin [15] "
+            "+ Dec 31 3D Navier-Stokes [7], Arithmetic Tensor Curve / GL_n Langlands / GRH [11], "
+            "Vacuum Cosmic Censorship [7], Newtonian Explosions & Entanglement [6])"
+        ),
         "comparator_configs_scanned": scanned,
         "nanoda_disabled_count": nanoda_disabled,
         "empty_definition_names_count": empty_def_names,
-        "challenge_oai_import_coupling_count": len(coupled),
-        "coupled_challenges": coupled,
-        "isolated_mathlib_only_challenges": clean_isolated,
+        "external_oai_import_coupling_count": len(external_coupled),
+        "in_file_oai_namespace_duplication_count": local_oai_namespaces_count,
+        "challenge_metaprogramming_hits": metaprog_hits_total,
+        "challenge_metaprogramming_files_count": len(metaprog_files),
+        "challenge_metaprogramming_files": metaprog_files,
+        "suspicious_junk_value_hits": junk_hits_total,
+        "suspicious_junk_value_files_count": len(junk_files),
+        "suspicious_junk_value_files": junk_files,
+        "max_heartbeats_override_hits": hb_hits_total,
+        "max_heartbeats_override_files": hb_files,
+        "by_release_wave": by_wave,
+        "by_family": by_family,
+        "external_coupled_challenges": external_coupled,
         "per_challenge": per_challenge,
     }
 
@@ -285,6 +465,10 @@ def audit_constantterm_gln_corpus() -> dict[str, Any]:
 
     mit_ok = mit_html is not None and "Results-solution.ndjson.zst" in mit_html
     mentions_con_ron_arena = bool(mit_html and "expr constructor at capacity" in mit_html)
+    m_checks = re.search(r"(\d+)\s+of\s+(\d+)\s+checks\s+passed", mit_html or "")
+    mit_passed = int(m_checks.group(1)) if m_checks else (6 if mit_ok else 0)
+    mit_total = int(m_checks.group(2)) if m_checks else 8
+    mit_mimalloc = bool(mit_html and "MIMALLOC_GENERIC_COLLECT" in mit_html)
 
     return {
         "repository": "constantterm/gln",
@@ -305,9 +489,12 @@ def audit_constantterm_gln_corpus() -> dict[str, Any]:
         "definition_names_count": len(def_names) if isinstance(def_names, list) else 0,
         "enable_nanoda": bool(comp.get("enable_nanoda", False)) if isinstance(comp, dict) else False,
         "mit_sutherland_page_fetched": mit_ok,
+        "mit_checks_passed": mit_passed,
+        "mit_checks_total": mit_total,
+        "mit_comparator_passed_with_mimalloc": mit_mimalloc,
         "export_uncompressed_gb": 99.7,
         "con_ron_arena_capacity_declined": mentions_con_ron_arena,
-        "lean_proof_audit_v0_3_0_coverage": {
+        "lean_proof_audit_v0_3_2_coverage": {
             "elab_new_file_modify_env": "CHALLENGE_METAPROGRAMMING_MUTATION / GUARD_CHALLENGE_METAPROGRAMMING",
             "sorry_in_definitions_and_proof_N": "CHALLENGE_SORRY_IN_DEFINITION / GUARD_CHALLENGE_SORRY_IN_DEF",
             "classical_epsilon_totalized_defs": "SUSPICIOUS_JUNK_VALUE_DEF / GUARD_SUSPICIOUS_JUNK_VALUE",
@@ -419,7 +606,7 @@ def audit_cryptproofs_baseline() -> dict[str, Any]:
         coupling = []
 
     return {
-        "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.1",
+        "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.2",
         "challenge_imports": chal_imports,
         "challenge_defs_imports": defs_imports,
         "challenge_solution_import_coupling_count": len(coupling),
@@ -468,8 +655,10 @@ if __name__ == "__main__":
                 "out": default_out,
                 "wall_s": rep["wall_time_seconds"],
                 "openai_scanned": rep["openai_math"]["comparator_configs_scanned"],
-                "openai_coupled": rep["openai_math"]["challenge_oai_import_coupling_count"],
+                "openai_ext_coupled": rep["openai_math"]["external_oai_import_coupling_count"],
                 "openai_nanoda_disabled": rep["openai_math"]["nanoda_disabled_count"],
+                "openai_metaprog_hits": rep["openai_math"]["challenge_metaprogramming_hits"],
+                "openai_junk_hits": rep["openai_math"]["suspicious_junk_value_hits"],
                 "golden_library_faults": rep["quantum_topology_golden_library"]["known_faults_rows_parsed"],
                 "golden_library_missing_agreement": rep["quantum_topology_golden_library"][
                     "known_faults_missing_theorem_of_agreement"

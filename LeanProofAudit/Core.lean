@@ -6,7 +6,7 @@ public import Lean
 @[expose] public section
 
 /-!
-# `LeanProofAudit.Core` (v0.3.0) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
+# `LeanProofAudit.Core` (v0.3.2) — Generalized Kernel-Level Lean 4 Proof-Integrity Engine
 
 Zero-Mathlib, pure `import Lean` library backing the standalone `lean_proof_audit` CLI
 and CI/CD gate. Inspects any compiled Lean 4 module(s) via a three-layer audit:
@@ -65,6 +65,15 @@ def isLeanGeneratedCtorIdxImpl (env : Environment) (n : Name) : Bool :=
     match env.find? indName with
     | some (.inductInfo _) => true
     | _ => false
+  | _ => false
+
+def isLeanGeneratedCtorIdxPair (env : Environment) (declName implName : Name) : Bool :=
+  match declName with
+  | .str indName "ctorIdx" =>
+    implName == .str declName "_impl" &&
+      match env.find? indName with
+      | some (.inductInfo _) => true
+      | _ => false
   | _ => false
 
 def isAuxDecl (env : Environment) (n : Name) : Bool :=
@@ -441,8 +450,8 @@ def runMetaPassToFile (cfgJsonPath : String) (outJsonPath : String) : Elab.Comma
       let implOpt := (Lean.Compiler.getImplementedBy? penv ci.name).orElse
         fun _ => Lean.Compiler.getImplementedBy? env ci.name
       if let some implName := implOpt then
-        if isPartialUnsafeRecName implName then
-          -- Already reported as FORBIDDEN_PARTIAL_OR_EVAL in Layer 1; ensure present if Layer 1 missed
+        if isPartialUnsafeRecName implName || isLeanGeneratedCtorIdxPair env ci.name implName then
+          -- Compiler-generated `partial` (`._unsafe_rec`, handled in Layer 1) or inductive `ctorIdx._impl`
           pure ()
         else
           violations := violations.push {

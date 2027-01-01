@@ -1,218 +1,365 @@
 {
-  "generated_at_utc": "2026-12-30T14:44:56Z",
-  "wall_time_seconds": 8.046,
+  "generated_at_utc": "2027-01-01T03:30:14Z",
+  "wall_time_seconds": 5.029,
   "openai_math": {
     "repository": "openai/math",
-    "corpus_scope": "Families 386-387 ComparatorChallenges (BSD, StrongBSD, Sato-Tate, Kato, Artin, Positive Interpolation)",
-    "comparator_configs_scanned": 15,
-    "nanoda_disabled_count": 15,
-    "empty_definition_names_count": 15,
-    "challenge_oai_import_coupling_count": 3,
-    "coupled_challenges": [
-      {
-        "challenge": "StrongBSD",
-        "oai_references": [
-          "OAI.AlgebraicGeometry _root_.WeierstrassCurve MeasureTheory",
-          "OAI.ArithmeticGeometry.WeierstrassCurve.IntegralEquation",
-          "OAI.AlgebraicGeometry Rational TateShafarevich"
-        ],
-        "definition_names": [],
-        "enable_nanoda": false
+    "corpus_scope": "Families 386-391 ComparatorChallenges (46 modules: Dec 19-25 BSD/Sato-Tate/Artin [15] + Dec 31 3D Navier-Stokes [7], Arithmetic Tensor Curve / GL_n Langlands / GRH [11], Vacuum Cosmic Censorship [7], Newtonian Explosions & Entanglement [6])",
+    "comparator_configs_scanned": 46,
+    "nanoda_disabled_count": 21,
+    "empty_definition_names_count": 46,
+    "external_oai_import_coupling_count": 0,
+    "in_file_oai_namespace_duplication_count": 40,
+    "challenge_metaprogramming_hits": 35,
+    "challenge_metaprogramming_files_count": 7,
+    "challenge_metaprogramming_files": [
+      "AntiDeSitterCosmicCensorship",
+      "BlackHoleFormation",
+      "CauchyHorizonBranching",
+      "CosmicCensorship",
+      "MultipleVacuumSingularities",
+      "StableNakedSingularities",
+      "VacuumWaveFocusing"
+    ],
+    "suspicious_junk_value_hits": 25,
+    "suspicious_junk_value_files_count": 7,
+    "suspicious_junk_value_files": [
+      "InterpolatedFactors",
+      "AntiDeSitterCosmicCensorship",
+      "BlackHoleFormation",
+      "CauchyHorizonBranching",
+      "CosmicCensorship",
+      "MultipleVacuumSingularities",
+      "StableNakedSingularities"
+    ],
+    "max_heartbeats_override_hits": 1,
+    "max_heartbeats_override_files": [
+      "FunctionFieldBSD"
+    ],
+    "by_release_wave": {
+      "dec19_25_families_386_387": {
+        "scanned": 15,
+        "nanoda_disabled": 15,
+        "empty_definition_names": 15,
+        "external_oai_imports": 0,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 1,
+        "max_heartbeats_override_hits": 1
       },
-      {
-        "challenge": "NumberFieldBSD",
-        "oai_references": [
-          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
-        ],
-        "definition_names": [],
-        "enable_nanoda": false
-      },
-      {
-        "challenge": "AbelianVarietyLFunctionNonvanishing",
-        "oai_references": [
-          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
-        ],
-        "definition_names": [],
-        "enable_nanoda": false
+      "dec31_families_388_391": {
+        "scanned": 31,
+        "nanoda_disabled": 6,
+        "empty_definition_names": 31,
+        "external_oai_imports": 0,
+        "challenge_metaprogramming_hits": 35,
+        "suspicious_junk_value_hits": 24,
+        "max_heartbeats_override_hits": 0
       }
-    ],
-    "isolated_mathlib_only_challenges": [
-      "BSD",
-      "FCStrongBSD",
-      "EquivariantBSDRank",
-      "FunctionFieldBSD",
-      "ShaFiniteness",
-      "ShaAV",
-      "PrescribedSha",
-      "SatoTate",
-      "KatoMainConjecture",
-      "HarmonicArtin",
-      "HeckeArtin",
-      "InterpolatedFactors"
-    ],
+    },
+    "by_family": {
+      "386-387": {
+        "scanned": 15,
+        "nanoda_disabled": 15,
+        "empty_definition_names": 15,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 1,
+        "max_heartbeats_override_hits": 1
+      },
+      "388": {
+        "scanned": 7,
+        "nanoda_disabled": 6,
+        "empty_definition_names": 7,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0
+      },
+      "389": {
+        "scanned": 11,
+        "nanoda_disabled": 0,
+        "empty_definition_names": 11,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0
+      },
+      "390": {
+        "scanned": 7,
+        "nanoda_disabled": 0,
+        "empty_definition_names": 7,
+        "challenge_metaprogramming_hits": 35,
+        "suspicious_junk_value_hits": 24,
+        "max_heartbeats_override_hits": 0
+      },
+      "391": {
+        "scanned": 6,
+        "nanoda_disabled": 0,
+        "empty_definition_names": 6,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0
+      }
+    },
+    "external_coupled_challenges": [],
     "per_challenge": [
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "BSD",
         "challenge_module": "ComparatorChallenges.BSD",
         "solution_module": "OAI.NumberTheory.BSD.WeakBSD",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "StrongBSD",
         "challenge_module": "ComparatorChallenges.StrongBSD",
         "solution_module": "OAI.NumberTheory.EllipticCurve.BSD.MinimalEquation",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [
-          "OAI.AlgebraicGeometry _root_.WeierstrassCurve MeasureTheory",
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.AlgebraicGeometry.WeierstrassCurve",
           "OAI.ArithmeticGeometry.WeierstrassCurve.IntegralEquation",
-          "OAI.AlgebraicGeometry Rational TateShafarevich"
+          "OAI.NumberTheory.EllipticCurve",
+          "OAI.NumberTheory.EllipticCurve.BSD",
+          "OAI.NumberTheory.EllipticCurve.Rational",
+          "OAI.NumberTheory.EllipticCurve.TateShafarevich"
         ],
-        "challenge_oai_import_coupled": true,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "FCStrongBSD",
         "challenge_module": "ComparatorChallenges.FCStrongBSD",
         "solution_module": "OAI.NumberTheory.EllipticCurve.BSD.FormalConjectures",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "NumberFieldBSD",
         "challenge_module": "ComparatorChallenges.NumberFieldBSD",
         "solution_module": "OAI.AlgebraicGeometry.AbelianVariety.BirchSwinnertonDyer",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.AlgebraicGeometry.AbelianVariety",
           "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
         ],
-        "challenge_oai_import_coupled": true,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "EquivariantBSDRank",
         "challenge_module": "ComparatorChallenges.EquivariantBSDRank",
         "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.EquivariantBSDRank",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian",
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.P7"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "FunctionFieldBSD",
         "challenge_module": "ComparatorChallenges.FunctionFieldBSD",
         "solution_module": "OAI.AlgebraicGeometry.FunctionFieldBSD.Comparator",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
-        "non_sorry_guard_violations": []
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.ArithmeticGeometry.FunctionField"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 1,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_MAX_HEARTBEATS_OVERRIDE",
+            "file": "ComparatorChallenges/FunctionFieldBSD.lean",
+            "line": 396,
+            "match": "set_option maxHeartbeats",
+            "message": "Non-default `maxHeartbeats` override (`set_option maxHeartbeats` / `set_option synthInstance.maxHeartbeats`) is forbidden under strict heartbeat enforcement."
+          }
+        ]
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "ShaFiniteness",
         "challenge_module": "ComparatorChallenges.ShaFiniteness",
         "solution_module": "OAI.NumberTheory.ShaFiniteness.Comparator",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "ShaAV",
         "challenge_module": "ComparatorChallenges.ShaAV",
         "solution_module": "OAI.NumberTheory.ShaAV.Comparator",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "PrescribedSha",
         "challenge_module": "ComparatorChallenges.PrescribedSha",
         "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.PrescribedSha",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "SatoTate",
         "challenge_module": "ComparatorChallenges.SatoTate",
         "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.SatoTate",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian",
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Trace",
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Trace.Sato",
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Trace.Sato.Equidistribution"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "KatoMainConjecture",
         "challenge_module": "ComparatorChallenges.KatoMainConjecture",
         "solution_module": "OAI.NumberTheory.BirchSwinnertonDyer.KatoMainConjecture",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec",
+          "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Kato"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "HarmonicArtin",
         "challenge_module": "ComparatorChallenges.HarmonicArtin",
         "solution_module": "OAI.Topology.ArtinGroups.Main",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "HeckeArtin",
         "challenge_module": "ComparatorChallenges.HeckeArtin",
         "solution_module": "OAI.NumberTheory.ExtendedRiemannHypothesis.Main",
         "theorem_count": 2,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.ExtendedRiemannHypothesis"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "InterpolatedFactors",
         "challenge_module": "ComparatorChallenges.InterpolatedFactors",
         "solution_module": "OAI.Analysis.InterpolatedFactors.Interpolation",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [],
-        "challenge_oai_import_coupled": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 1,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": [
           {
             "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
-            "file": "InterpolatedFactors.lean",
+            "file": "ComparatorChallenges/InterpolatedFactors.lean",
             "line": 177,
             "match": "Classical.epsilon",
             "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
@@ -220,16 +367,1041 @@
         ]
       },
       {
+        "family": "386-387",
+        "release_wave": "dec19_25_families_386_387",
         "challenge": "AbelianVarietyLFunctionNonvanishing",
         "challenge_module": "ComparatorChallenges.AbelianVarietyLFunctionNonvanishing",
         "solution_module": "OAI.AlgebraicGeometry.AbelianVariety.LFunctionNonvanishing",
         "theorem_count": 1,
         "definition_names_count": 0,
         "enable_nanoda": false,
-        "oai_namespace_couplings": [
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.AlgebraicGeometry.AbelianVariety",
           "OAI.NumberTheory.BirchSwinnertonDyer.BSDSpec.Abelian"
         ],
-        "challenge_oai_import_coupled": true,
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "EulerHarmonicJets",
+        "challenge_module": "ComparatorChallenges.EulerHarmonicJets",
+        "solution_module": "OAI.MathematicalPhysics.Euler.WholeSpace.HarmonicJetEmission",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.Analysis.Calculus",
+          "OAI.Analysis.Harmonic",
+          "OAI.Geometry.Euclidean",
+          "OAI.MathematicalPhysics.Euler.WholeSpace"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "EulerLocalFlows",
+        "challenge_module": "ComparatorChallenges.EulerLocalFlows",
+        "solution_module": "OAI.MathematicalPhysics.Euler.WholeSpace.PrescribedLocalFlows",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.Analysis.Sobolev",
+          "OAI.Analysis.VectorCalculus",
+          "OAI.MathematicalPhysics.Euler.WholeSpace"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NavierStokes",
+        "challenge_module": "ComparatorChallenges.NavierStokes",
+        "solution_module": "OAI.MathematicalPhysics.NavierStokes.Millennium",
+        "theorem_count": 4,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NavierStokes.Millennium"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NavierStokesPrescribedBlowup",
+        "challenge_module": "ComparatorChallenges.NavierStokesPrescribedBlowup",
+        "solution_module": "OAI.MathematicalPhysics.NavierStokes.WholeSpace.FirstSingularities",
+        "theorem_count": 2,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.Analysis.Fourier",
+          "OAI.Analysis.Fourier.RealSobolev",
+          "OAI.MathematicalPhysics.NavierStokes.WholeSpace"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NavierStokesStableBlowup",
+        "challenge_module": "ComparatorChallenges.NavierStokesStableBlowup",
+        "solution_module": "OAI.MathematicalPhysics.NavierStokes.WholeSpace.StableFirstSingularities",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.Analysis.Fourier.RealSobolev",
+          "OAI.MathematicalPhysics.NavierStokes.WholeSpace"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NavierStokesViscosityPreparation",
+        "challenge_module": "ComparatorChallenges.NavierStokesViscosityPreparation",
+        "solution_module": "OAI.MathematicalPhysics.NavierStokes.WholeSpace.ViscosityPreparation",
+        "theorem_count": 2,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.Analysis.Fourier",
+          "OAI.Analysis.Fourier.RealSobolev",
+          "OAI.MathematicalPhysics.NavierStokes.WholeSpace"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "388",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NavierStokesVorticityPreparation",
+        "challenge_module": "ComparatorChallenges.NavierStokesVorticityPreparation",
+        "solution_module": "OAI.MathematicalPhysics.NavierStokes.WholeSpace.VorticityPreparation",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": false,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.Analysis.Fourier.RealSobolev",
+          "OAI.Analysis.VectorCalculus",
+          "OAI.MathematicalPhysics.NavierStokes.WholeSpace"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "BlochKato",
+        "challenge_module": "ComparatorChallenges.BlochKato",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.BlochKato",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges.GaloisTheory"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "GaloisReciprocity",
+        "challenge_module": "ComparatorChallenges.GaloisReciprocity",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.GaloisReciprocity",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MeasureTheory.Langlands",
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges",
+          "OAI.NumberTheory.Langlands.Challenges.GaloisTheory"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "GeneralizedRamanujan",
+        "challenge_module": "ComparatorChallenges.GeneralizedRamanujan",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.GeneralizedRamanujan",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MeasureTheory.Langlands",
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "GlobalLanglandsGroup",
+        "challenge_module": "ComparatorChallenges.GlobalLanglandsGroup",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.GlobalLanglandsGroup",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MeasureTheory.Langlands",
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "GrandRiemannHypothesis",
+        "challenge_module": "ComparatorChallenges.GrandRiemannHypothesis",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.GrandRiemannHypothesis",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MeasureTheory.Langlands",
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "HasseWeil",
+        "challenge_module": "ComparatorChallenges.HasseWeil",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.HasseWeil",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.AG",
+          "OAI.NumberTheory.Langlands.Challenges.Hasse"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "HeckeRiemannHypothesis",
+        "challenge_module": "ComparatorChallenges.HeckeRiemannHypothesis",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.HeckeRiemannHypothesis",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.Langlands.HeckeLFunctions.HeckeFront"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "LanglandsFunctoriality",
+        "challenge_module": "ComparatorChallenges.LanglandsFunctoriality",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.LanglandsFunctoriality",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MeasureTheory.Langlands",
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "StrongArtin",
+        "challenge_module": "ComparatorChallenges.StrongArtin",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.StrongArtin",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MeasureTheory.Langlands",
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "UnramifiedFontaineMazur",
+        "challenge_module": "ComparatorChallenges.UnramifiedFontaineMazur",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.UnramifiedFontaineMazur",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.Langlands.WeightMonodromy"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "389",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "WeightMonodromy",
+        "challenge_module": "ComparatorChallenges.WeightMonodromy",
+        "solution_module": "OAI.NumberTheory.Langlands.Challenges.WeightMonodromy",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.NumberTheory.Langlands",
+          "OAI.NumberTheory.Langlands.Challenges.GaloisTheory"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "AntiDeSitterCosmicCensorship",
+        "challenge_module": "ComparatorChallenges.AntiDeSitterCosmicCensorship",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching.AntiDeSitterCosmicCensorship",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching"
+        ],
+        "challenge_metaprogramming_hits": 2,
+        "suspicious_junk_value_hits": 2,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/AntiDeSitterCosmicCensorship.lean",
+            "line": 197,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/AntiDeSitterCosmicCensorship.lean",
+            "line": 271,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/AntiDeSitterCosmicCensorship.lean",
+            "line": 539,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/AntiDeSitterCosmicCensorship.lean",
+            "line": 709,
+            "match": "Function.invFun",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          }
+        ]
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "BlackHoleFormation",
+        "challenge_module": "ComparatorChallenges.BlackHoleFormation",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.BlackHoleFormation.BlackHoleFormation",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.BlackHoleFormation",
+          "OAI.MathematicalPhysics.VacuumCollapse.BlackHoleFormation.Thresholds",
+          "OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching"
+        ],
+        "challenge_metaprogramming_hits": 7,
+        "suspicious_junk_value_hits": 1,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 211,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 530,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 698,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 822,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 981,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 1081,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 1115,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/BlackHoleFormation.lean",
+            "line": 1122,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          }
+        ]
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "CauchyHorizonBranching",
+        "challenge_module": "ComparatorChallenges.CauchyHorizonBranching",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.CauchyHorizonBranching",
+        "theorem_count": 2,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship",
+          "OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching"
+        ],
+        "challenge_metaprogramming_hits": 10,
+        "suspicious_junk_value_hits": 2,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 191,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 340,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 704,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 773,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 819,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 925,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 983,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 1107,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 1130,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 1162,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 1367,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CauchyHorizonBranching.lean",
+            "line": 1546,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          }
+        ]
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "CosmicCensorship",
+        "challenge_module": "ComparatorChallenges.CosmicCensorship",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship.CosmicCensorship",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.CosmicCensorship",
+          "OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching"
+        ],
+        "challenge_metaprogramming_hits": 2,
+        "suspicious_junk_value_hits": 1,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/CosmicCensorship.lean",
+            "line": 165,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CosmicCensorship.lean",
+            "line": 300,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/CosmicCensorship.lean",
+            "line": 625,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          }
+        ]
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "MultipleVacuumSingularities",
+        "challenge_module": "ComparatorChallenges.MultipleVacuumSingularities",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.StableAttractors.MultipleVacuumSingularities",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.StableAttractors"
+        ],
+        "challenge_metaprogramming_hits": 4,
+        "suspicious_junk_value_hits": 9,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 157,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 219,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 302,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 402,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 453,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 456,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 502,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 542,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 626,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 656,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 660,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 664,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/MultipleVacuumSingularities.lean",
+            "line": 986,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          }
+        ]
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "StableNakedSingularities",
+        "challenge_module": "ComparatorChallenges.StableNakedSingularities",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.StableAttractors.StableNakedSingularities",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.StableAttractors"
+        ],
+        "challenge_metaprogramming_hits": 6,
+        "suspicious_junk_value_hits": 9,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 130,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 268,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 333,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 421,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 475,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 478,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 533,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 573,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 657,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 687,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 691,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_SUSPICIOUS_JUNK_VALUE",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 695,
+            "match": "Classical.epsilon",
+            "message": "Totalized junk-value fallback (`panic!` / `Classical.ofNonempty` / `Classical.epsilon` / `Function.invFun`) is forbidden in specifications."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 812,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 1181,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/StableNakedSingularities.lean",
+            "line": 1295,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          }
+        ]
+      },
+      {
+        "family": "390",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "VacuumWaveFocusing",
+        "challenge_module": "ComparatorChallenges.VacuumWaveFocusing",
+        "solution_module": "OAI.MathematicalPhysics.VacuumCollapse.LightFocusing.VacuumWaveFocusing",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.VacuumCollapse.LightFocusing.Beam",
+          "OAI.MathematicalPhysics.VacuumCollapse.LightFocusing.Beam.Observation",
+          "OAI.MathematicalPhysics.VacuumCollapse.SmoothBranching"
+        ],
+        "challenge_metaprogramming_hits": 4,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": [
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/VacuumWaveFocusing.lean",
+            "line": 290,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/VacuumWaveFocusing.lean",
+            "line": 312,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/VacuumWaveFocusing.lean",
+            "line": 361,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          },
+          {
+            "code": "GUARD_CHALLENGE_METAPROGRAMMING",
+            "file": "ComparatorChallenges/VacuumWaveFocusing.lean",
+            "line": 541,
+            "match": "run_cmd",
+            "message": "Challenge specification metaprogramming or `Environment` mutation (`elab`/`macro`/`run_cmd`/`open private`/`modifyEnv`) is forbidden."
+          }
+        ]
+      },
+      {
+        "family": "391",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NewtonianEntanglement",
+        "challenge_module": "ComparatorChallenges.NewtonianEntanglement",
+        "solution_module": "OAI.MathematicalPhysics.NewtonianGravity.Five.NewtonianEntanglement",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NewtonianEntanglement"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "391",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NewtonianEscapeThreshold",
+        "challenge_module": "ComparatorChallenges.NewtonianEscapeThreshold",
+        "solution_module": "OAI.MathematicalPhysics.NewtonianGravity.One.NewtonianEscapeThreshold",
+        "theorem_count": 2,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NewtonianGravity",
+          "OAI.MathematicalPhysics.NewtonianMotion"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "391",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NewtonianHaltingProbability",
+        "challenge_module": "ComparatorChallenges.NewtonianHaltingProbability",
+        "solution_module": "OAI.MathematicalPhysics.NewtonianGravity.Four.NewtonianHaltingProbability",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NewtonianGravity",
+          "OAI.MathematicalPhysics.NewtonianMotion"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "391",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "NewtonianSemiclassicalEscape",
+        "challenge_module": "ComparatorChallenges.NewtonianSemiclassicalEscape",
+        "solution_module": "OAI.MathematicalPhysics.NewtonianGravity.Five.NewtonianSemiclassicalEscape",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NewtonianQuantum"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "391",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "SuperhyperbolicEscapeThreshold",
+        "challenge_module": "ComparatorChallenges.SuperhyperbolicEscapeThreshold",
+        "solution_module": "OAI.MathematicalPhysics.NewtonianGravity.One.SuperhyperbolicEscapeThreshold",
+        "theorem_count": 2,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NewtonianGravity",
+          "OAI.MathematicalPhysics.NewtonianMotion"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
+        "non_sorry_guard_violations": []
+      },
+      {
+        "family": "391",
+        "release_wave": "dec31_families_388_391",
+        "challenge": "ThreeBodySymplecticApproximation",
+        "challenge_module": "ComparatorChallenges.ThreeBodySymplecticApproximation",
+        "solution_module": "OAI.MathematicalPhysics.NewtonianGravity.Two.ThreeBodySymplecticApproximation",
+        "theorem_count": 1,
+        "definition_names_count": 0,
+        "enable_nanoda": true,
+        "external_oai_imports": [],
+        "local_oai_namespaces": [
+          "OAI.MathematicalPhysics.NewtonianGravity",
+          "OAI.MathematicalPhysics.ThreeBody",
+          "OAI.MathematicalPhysics.ThreeBody.Symp",
+          "OAI.MathematicalPhysics.ThreeBody.Two"
+        ],
+        "challenge_metaprogramming_hits": 0,
+        "suspicious_junk_value_hits": 0,
+        "max_heartbeats_override_hits": 0,
         "non_sorry_guard_violations": []
       }
     ]
@@ -318,9 +1490,12 @@
     "definition_names_count": 0,
     "enable_nanoda": false,
     "mit_sutherland_page_fetched": true,
+    "mit_checks_passed": 6,
+    "mit_checks_total": 8,
+    "mit_comparator_passed_with_mimalloc": true,
     "export_uncompressed_gb": 99.7,
     "con_ron_arena_capacity_declined": true,
-    "lean_proof_audit_v0_3_0_coverage": {
+    "lean_proof_audit_v0_3_2_coverage": {
       "elab_new_file_modify_env": "CHALLENGE_METAPROGRAMMING_MUTATION / GUARD_CHALLENGE_METAPROGRAMMING",
       "sorry_in_definitions_and_proof_N": "CHALLENGE_SORRY_IN_DEFINITION / GUARD_CHALLENGE_SORRY_IN_DEF",
       "classical_epsilon_totalized_defs": "SUSPICIOUS_JUNK_VALUE_DEF / GUARD_SUSPICIOUS_JUNK_VALUE",
@@ -353,7 +1528,7 @@
     "sampled_max_heartbeats_overrides": 0
   },
   "cryptproofs_reference_baseline": {
-    "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.1",
+    "repository": "intutic/quantum-qldpc-lean4 + intutic/lean-proof-audit v0.3.2",
     "challenge_imports": [],
     "challenge_defs_imports": [],
     "challenge_solution_import_coupling_count": 0,
